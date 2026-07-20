@@ -1,0 +1,75 @@
+# =============================================================================
+# Environments, caches, IDE
+# =============================================================================
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =============================================================================
+# Secrets -- never commit, even though none exist yet (no LLM integrated).
+# =============================================================================
+.env
+.streamlit/secrets.toml
+
+# =============================================================================
+# Runtime-generated at app execution -- not part of the deployable snapshot.
+# =============================================================================
+logs/
+reports/human_review_decisions.csv
+
+# =============================================================================
+# Original cibil_score-included pipeline AND the Stage A ("_no_cibil",
+# without extended features) ablation: kept locally as research reference
+# (see README's Feature Ablation Study), never read by the deployed
+# dashboard, which is wired to the Stage B ("_no_cibil_extended") model only.
+# =============================================================================
+data/processed/
+data/processed_no_cibil/
+artifacts/models/
+artifacts/preprocessing/
+artifacts/calibration/
+artifacts/models_no_cibil/
+artifacts/preprocessing_no_cibil/
+artifacts/calibration_no_cibil/
+reports/*.json
+reports/*.csv
+reports/*.md
+!reports/*_no_cibil_extended.json
+!reports/*_no_cibil_extended.csv
+!reports/*_no_cibil_extended.md
+reports/figures/no_cibil/
+reports/figures/model_no_cibil/
+reports/figures/calibration_no_cibil/
+reports/figures/uncertainty_no_cibil/
+reports/figures/model/
+reports/figures/calibration/
+reports/figures/uncertainty/
+reports/figures/uncertainty_uncalibrated_comparison/
+reports/figures/*.png
+
+# =============================================================================
+# Stage B (official, deployed) artifacts: keep only what
+# loan_ai/dashboard + loan_ai/assistant + loan_ai/xai + loan_ai/human_ai
+# actually load at runtime. Everything else in these folders is a large,
+# unused intermediate (hyperparameter search history, the tuned-but-not-
+# selected model, the two calibration methods that did NOT win selection) --
+# see the README's "Official model decision" callout for why the plain
+# baseline Random Forest is the one file that matters here.
+# =============================================================================
+artifacts/models_no_cibil_extended/
+artifacts/calibration_no_cibil_extended/*
+!artifacts/calibration_no_cibil_extended/best_calibrated_model.pkl
+
+reports/figures/*_no_cibil_extended/*
+!reports/figures/model_no_cibil_extended/learning_curve.html
+
+# Keep directory placeholders so an empty tree still exists for local runs
+# that regenerate everything (scripts/run_*.py) after a fresh clone.
+!data/processed/.gitkeep
+!artifacts/.gitkeep
+!reports/figures/.gitkeep

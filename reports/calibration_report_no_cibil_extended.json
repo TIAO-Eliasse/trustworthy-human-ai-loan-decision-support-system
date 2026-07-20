@@ -1,0 +1,68 @@
+{
+  "val_probability_analysis": {
+    "min": 0.0,
+    "max": 0.7333333333333333,
+    "mean": 0.3790833333333333,
+    "std": 0.15501498583470352,
+    "median": 0.4033333333333333,
+    "p05": 0.02,
+    "p25": 0.31333333333333335,
+    "p75": 0.48,
+    "p95": 0.5933333333333334,
+    "fraction_confidently_low": 0.0875,
+    "fraction_confidently_high": 0.0,
+    "fraction_near_boundary": 0.478125
+  },
+  "results": {
+    "Original (uncalibrated)": {
+      "accuracy": 0.6053042121684867,
+      "precision": 0.45454545454545453,
+      "recall": 0.22727272727272727,
+      "specificity": 0.8345864661654135,
+      "f1_score": 0.30303030303030304,
+      "balanced_accuracy": 0.5309295967190704,
+      "roc_auc": 0.6015607199817726,
+      "pr_auc": 0.4587836934756416,
+      "mcc": 0.0766309177740971,
+      "log_loss": 0.6285279688854619,
+      "brier_score": 0.2248937250823366,
+      "ece": 0.04543421736869481,
+      "mce": 0.3208333333333333,
+      "nll": 402.88642805558106
+    },
+    "Platt Scaling (Sigmoid)": {
+      "accuracy": 0.6271450858034321,
+      "precision": 0.5194805194805194,
+      "recall": 0.1652892561983471,
+      "specificity": 0.9072681704260651,
+      "f1_score": 0.2507836990595611,
+      "balanced_accuracy": 0.5362787133122061,
+      "roc_auc": 0.6015607199817726,
+      "pr_auc": 0.4587836934756416,
+      "mcc": 0.10819098819476439,
+      "log_loss": 0.635644630435979,
+      "brier_score": 0.2244462125556091,
+      "ece": 0.056673005447998616,
+      "mce": 0.3688322713798444,
+      "nll": 407.44820810946254
+    },
+    "Isotonic Regression": {
+      "accuracy": 0.6287051482059283,
+      "precision": 0.8333333333333334,
+      "recall": 0.02066115702479339,
+      "specificity": 0.9974937343358395,
+      "f1_score": 0.04032258064516129,
+      "balanced_accuracy": 0.5090774456803164,
+      "roc_auc": 0.5991373060751051,
+      "pr_auc": 0.4465633618131319,
+      "mcc": 0.09139560192498801,
+      "log_loss": 0.6676962629272873,
+      "brier_score": 0.22042682905087868,
+      "ece": 0.04667768226824616,
+      "mce": 0.29629629629629595,
+      "nll": 426.48922713961497
+    }
+  },
+  "best_model_name": "Original (uncalibrated)",
+  "selection_justification": "Selected 'Original (uncalibrated)' \u2014 lowest Expected Calibration Error (ECE=0.0454), Brier Score=0.2249. Full ranking (best to worst): Original (uncalibrated): ECE=0.0454, Brier=0.2249 | Isotonic Regression: ECE=0.0467, Brier=0.2204 | Platt Scaling (Sigmoid): ECE=0.0567, Brier=0.2244"
+}

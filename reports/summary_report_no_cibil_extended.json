@@ -1,0 +1,216 @@
+{
+  "n_rows": 4269,
+  "n_columns": 13,
+  "numerical_summary": {
+    "no_of_dependents": {
+      "count": 4269.0,
+      "mean": 2.4987,
+      "std": 1.6959,
+      "min": 0.0,
+      "25%": 1.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 5.0,
+      "skew": -0.018
+    },
+    "income_annum": {
+      "count": 4269.0,
+      "mean": 5059123.9166,
+      "std": 2806839.8318,
+      "min": 200000.0,
+      "25%": 2700000.0,
+      "50%": 5100000.0,
+      "75%": 7500000.0,
+      "max": 9900000.0,
+      "skew": -0.0128
+    },
+    "loan_amount": {
+      "count": 4269.0,
+      "mean": 15133450.4568,
+      "std": 9043362.9848,
+      "min": 300000.0,
+      "25%": 7700000.0,
+      "50%": 14500000.0,
+      "75%": 21500000.0,
+      "max": 39500000.0,
+      "skew": 0.3087
+    },
+    "loan_term": {
+      "count": 4269.0,
+      "mean": 10.9004,
+      "std": 5.7092,
+      "min": 2.0,
+      "25%": 6.0,
+      "50%": 10.0,
+      "75%": 16.0,
+      "max": 20.0,
+      "skew": 0.0364
+    },
+    "residential_assets_value": {
+      "count": 4269.0,
+      "mean": 7472616.5378,
+      "std": 6503636.5877,
+      "min": -100000.0,
+      "25%": 2200000.0,
+      "50%": 5600000.0,
+      "75%": 11300000.0,
+      "max": 29100000.0,
+      "skew": 0.9785
+    },
+    "commercial_assets_value": {
+      "count": 4269.0,
+      "mean": 4973155.3057,
+      "std": 4388966.0896,
+      "min": 0.0,
+      "25%": 1300000.0,
+      "50%": 3700000.0,
+      "75%": 7600000.0,
+      "max": 19400000.0,
+      "skew": 0.9578
+    },
+    "luxury_assets_value": {
+      "count": 4269.0,
+      "mean": 15126305.9264,
+      "std": 9103753.6653,
+      "min": 300000.0,
+      "25%": 7500000.0,
+      "50%": 14600000.0,
+      "75%": 21700000.0,
+      "max": 39200000.0,
+      "skew": 0.3222
+    },
+    "bank_asset_value": {
+      "count": 4269.0,
+      "mean": 4976692.4338,
+      "std": 3250185.3057,
+      "min": 0.0,
+      "25%": 2300000.0,
+      "50%": 4600000.0,
+      "75%": 7100000.0,
+      "max": 14700000.0,
+      "skew": 0.5607
+    }
+  },
+  "categorical_summary": {
+    "education": {
+      "n_unique": 2,
+      "counts": {
+        "Graduate": 2144,
+        "Not Graduate": 2125
+      },
+      "proportions": {
+        "Graduate": 0.5022,
+        "Not Graduate": 0.4978
+      }
+    },
+    "self_employed": {
+      "n_unique": 2,
+      "counts": {
+        "Yes": 2150,
+        "No": 2119
+      },
+      "proportions": {
+        "Yes": 0.5036,
+        "No": 0.4964
+      }
+    }
+  },
+  "target_summary": {
+    "counts": {
+      "Approved": 2656,
+      "Rejected": 1613
+    },
+    "proportions": {
+      "Approved": 0.6222,
+      "Rejected": 0.3778
+    }
+  },
+  "correlation_matrix": {
+    "no_of_dependents": {
+      "no_of_dependents": 1.0,
+      "income_annum": 0.0073,
+      "loan_amount": -0.0034,
+      "loan_term": -0.0201,
+      "residential_assets_value": 0.0074,
+      "commercial_assets_value": -0.0015,
+      "luxury_assets_value": 0.0028,
+      "bank_asset_value": 0.0112
+    },
+    "income_annum": {
+      "no_of_dependents": 0.0073,
+      "income_annum": 1.0,
+      "loan_amount": 0.9275,
+      "loan_term": 0.0115,
+      "residential_assets_value": 0.6368,
+      "commercial_assets_value": 0.6403,
+      "luxury_assets_value": 0.9291,
+      "bank_asset_value": 0.8511
+    },
+    "loan_amount": {
+      "no_of_dependents": -0.0034,
+      "income_annum": 0.9275,
+      "loan_amount": 1.0,
+      "loan_term": 0.0084,
+      "residential_assets_value": 0.5946,
+      "commercial_assets_value": 0.6032,
+      "luxury_assets_value": 0.8609,
+      "bank_asset_value": 0.7881
+    },
+    "loan_term": {
+      "no_of_dependents": -0.0201,
+      "income_annum": 0.0115,
+      "loan_amount": 0.0084,
+      "loan_term": 1.0,
+      "residential_assets_value": 0.008,
+      "commercial_assets_value": -0.0055,
+      "luxury_assets_value": 0.0125,
+      "bank_asset_value": 0.0172
+    },
+    "residential_assets_value": {
+      "no_of_dependents": 0.0074,
+      "income_annum": 0.6368,
+      "loan_amount": 0.5946,
+      "loan_term": 0.008,
+      "residential_assets_value": 1.0,
+      "commercial_assets_value": 0.4148,
+      "luxury_assets_value": 0.5909,
+      "bank_asset_value": 0.5274
+    },
+    "commercial_assets_value": {
+      "no_of_dependents": -0.0015,
+      "income_annum": 0.6403,
+      "loan_amount": 0.6032,
+      "loan_term": -0.0055,
+      "residential_assets_value": 0.4148,
+      "commercial_assets_value": 1.0,
+      "luxury_assets_value": 0.5911,
+      "bank_asset_value": 0.5486
+    },
+    "luxury_assets_value": {
+      "no_of_dependents": 0.0028,
+      "income_annum": 0.9291,
+      "loan_amount": 0.8609,
+      "loan_term": 0.0125,
+      "residential_assets_value": 0.5909,
+      "commercial_assets_value": 0.5911,
+      "luxury_assets_value": 1.0,
+      "bank_asset_value": 0.7885
+    },
+    "bank_asset_value": {
+      "no_of_dependents": 0.0112,
+      "income_annum": 0.8511,
+      "loan_amount": 0.7881,
+      "loan_term": 0.0172,
+      "residential_assets_value": 0.5274,
+      "commercial_assets_value": 0.5486,
+      "luxury_assets_value": 0.7885,
+      "bank_asset_value": 1.0
+    }
+  },
+  "cleaning_summary": {
+    "n_rows_initial": 4269,
+    "n_rows_final": 4269,
+    "n_duplicates_removed": 0,
+    "n_missing_target_removed": 0
+  }
+}

@@ -1,0 +1,57 @@
+# Configuration for Module 2: Model Development (Random Forest)
+# Every path is resolved relative to the project root (the directory containing this configs/ folder).
+
+seed: 42
+
+data:
+  processed_dir: "data/processed"
+  train_file: "train.csv"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  # Baseline hyperparameters -- reasonable defaults, evaluated BEFORE any tuning.
+  n_estimators: 300
+  max_depth: null
+  min_samples_split: 2
+  min_samples_leaf: 1
+  max_features: "sqrt"
+  bootstrap: true
+  class_weight: "balanced"
+
+search:
+  # ROC-AUC: threshold-independent, appropriate given the ~62/38 class imbalance.
+  scoring: "roc_auc"
+  randomized:
+    n_iter: 40
+    cv_folds: 5
+    cv_repeats: 1  # plain (non-repeated) CV -- sufficient given this dataset's strong signal
+    class_weight_options: [null, "balanced", "balanced_subsample"]
+  grid:
+    cv_folds: 5
+    cv_repeats: 1
+    n_estimators_span: 100
+    max_depth_span: 5
+    min_samples_split_span: 2
+    min_samples_leaf_span: 2
+
+cv:
+  n_splits: 10
+  n_repeats: 5
+
+evaluation:
+  decision_threshold: 0.5
+
+reports:
+  figures_dir: "reports/figures/model"
+  metrics_report_path: "reports/model_metrics.json"
+  cv_results_path: "reports/model_cv_results.json"
+  training_config_snapshot_path: "reports/model_training_config.json"
+
+artifacts:
+  model_dir: "artifacts/models"
+  best_model_filename: "best_random_forest.pkl"
+  baseline_model_filename: "baseline_random_forest.pkl"
+  randomized_search_path: "artifacts/models/randomized_search.joblib"
+  grid_search_path: "artifacts/models/grid_search.joblib"

@@ -1,0 +1,42 @@
+{
+  "auto_threshold": 0.6833333333333333,
+  "human_threshold": 0.5,
+  "overall_error_rate": 0.4,
+  "risk_at_auto": 0.19298245614035092,
+  "coverage_at_auto": 0.2671875,
+  "risk_at_human": 0.4,
+  "coverage_at_human": 1.0,
+  "auto_risk_factor": 0.5,
+  "human_risk_factor": 1.0,
+  "justification": "Overall validation error rate: 0.4000. Automatic AI Decision requires risk <= 0.2000 (0.5x overall) -> threshold=0.6833 (covers 26.7% of validation samples at risk=0.1930). Human Review requires risk <= 0.4000 (1.0x overall) -> threshold=0.5000 (covers 100.0% at risk=0.4000). Below 0.5000: escalate to Senior Expert Review.",
+  "confidence_tier_edges": [
+    0.536,
+    0.5866666666666667,
+    0.6333333333333333,
+    0.71
+  ],
+  "confidence_tier_labels": [
+    "Very Low",
+    "Low",
+    "Medium",
+    "High",
+    "Very High"
+  ],
+  "aurc_test": 0.2785387410711507,
+  "calibration_check_test": {
+    "accuracy": 0.6053042121684867,
+    "precision": 0.45454545454545453,
+    "recall": 0.22727272727272727,
+    "specificity": 0.8345864661654135,
+    "f1_score": 0.30303030303030304,
+    "balanced_accuracy": 0.5309295967190704,
+    "roc_auc": 0.6015607199817726,
+    "pr_auc": 0.4587836934756416,
+    "mcc": 0.0766309177740971,
+    "log_loss": 0.6285279688854619,
+    "brier_score": 0.2248937250823366,
+    "ece": 0.04543421736869481,
+    "mce": 0.3208333333333333,
+    "nll": 402.88642805558106
+  }
+}

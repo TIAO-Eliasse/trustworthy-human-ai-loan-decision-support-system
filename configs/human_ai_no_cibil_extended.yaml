@@ -1,0 +1,55 @@
+# Module 5: Human-AI Collaboration, built on the official Stage B
+# no-cibil_score model (extended features) -- see the "Official model
+# decision" callout in README.md. Routes every test-set prediction to one
+# of four decision states (Automatic Approval / Automatic Rejection /
+# Human Review / Senior Expert Review) via expected-cost minimization plus
+# business-rule safety floors.
+
+seed: 42
+
+data:
+  processed_dir: "data/processed_no_cibil_extended"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  calibrated_model_path: "artifacts/calibration_no_cibil_extended/best_calibrated_model.pkl"
+
+uncertainty:
+  entropy_base: null
+
+cost_model:
+  # Arbitrary "cost points", not currency -- only the ratio between them
+  # matters for which action minimizes expected cost. A false approval
+  # (approving a loan that should have been rejected) is weighted 5x a
+  # false rejection (rejecting a good applicant), reflecting typical
+  # credit-risk asymmetry: a realized bad loan costs more than a missed
+  # good one. Senior review costs 2x a standard human review (more
+  # expensive analyst time).
+  cost_false_approval: 5.0
+  cost_false_rejection: 1.0
+  cost_human_review: 0.3
+  cost_senior_review: 0.6
+
+business_rules:
+  # Safety floors -- can only push a decision toward MORE human oversight
+  # than cost-minimization alone would choose, never less.
+  max_auto_uncertainty: 0.35
+  max_auto_voting_disagreement: 0.15
+  high_exposure_quantile: 0.9
+  max_auto_ece: 0.15
+
+simulation:
+  # Documented assumption (no real human-review outcomes in this dataset)
+  # used only for the illustrative overall-accuracy figure -- never
+  # affects the adaptive router's own decisions.
+  assumed_human_accuracy: 0.95
+  confidence_threshold: 0.7
+
+reports:
+  figures_dir: "reports/figures/human_ai_no_cibil_extended"
+  routing_results_path: "reports/routing_results_no_cibil_extended.csv"
+  automation_statistics_path: "reports/automation_statistics_no_cibil_extended.csv"
+  decision_summary_path: "reports/decision_summary_no_cibil_extended.json"
+  report_path: "reports/human_ai_report_no_cibil_extended.md"

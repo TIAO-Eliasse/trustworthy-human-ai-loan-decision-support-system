@@ -1,0 +1,165 @@
+{
+  "dataset_shape": {
+    "n_rows": 4269,
+    "n_columns": 13
+  },
+  "missing_values": {
+    "total_missing_cells": 0,
+    "per_column": {}
+  },
+  "duplicates": {
+    "n_duplicate_rows": 0,
+    "duplicate_row_indices": []
+  },
+  "dtype_consistency": {
+    "n_issues": 0,
+    "issues": {}
+  },
+  "categorical_values": {
+    "education": {
+      "unique_raw_values": [
+        " Graduate",
+        " Not Graduate"
+      ],
+      "whitespace_variants": [
+        " Graduate",
+        " Not Graduate"
+      ],
+      "invalid_values": []
+    },
+    "self_employed": {
+      "unique_raw_values": [
+        " No",
+        " Yes"
+      ],
+      "whitespace_variants": [
+        " No",
+        " Yes"
+      ],
+      "invalid_values": []
+    }
+  },
+  "target_values": {
+    "loan_status": {
+      "unique_raw_values": [
+        " Approved",
+        " Rejected"
+      ],
+      "whitespace_variants": [
+        " Approved",
+        " Rejected"
+      ],
+      "invalid_values": []
+    }
+  },
+  "numerical_ranges": {
+    "no_of_dependents": {
+      "allowed_range": [
+        0.0,
+        20.0
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    },
+    "income_annum": {
+      "allowed_range": [
+        0.0,
+        null
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    },
+    "loan_amount": {
+      "allowed_range": [
+        0.0,
+        null
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    },
+    "loan_term": {
+      "allowed_range": [
+        1.0,
+        40.0
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    },
+    "cibil_score": {
+      "allowed_range": [
+        300.0,
+        900.0
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    },
+    "residential_assets_value": {
+      "allowed_range": [
+        0.0,
+        null
+      ],
+      "n_out_of_range": 28,
+      "example_indices": [
+        59,
+        196,
+        559,
+        702,
+        737,
+        784,
+        904,
+        1089,
+        1163,
+        1350,
+        1392,
+        1773,
+        1806,
+        1866,
+        1933,
+        1950,
+        2707,
+        3019,
+        3164,
+        3180
+      ]
+    },
+    "commercial_assets_value": {
+      "allowed_range": [
+        0.0,
+        null
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    },
+    "luxury_assets_value": {
+      "allowed_range": [
+        0.0,
+        null
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    },
+    "bank_asset_value": {
+      "allowed_range": [
+        0.0,
+        null
+      ],
+      "n_out_of_range": 0,
+      "example_indices": []
+    }
+  },
+  "target_distribution": {
+    "class_counts": {
+      "Approved": 2656,
+      "Rejected": 1613
+    },
+    "class_proportions": {
+      "Approved": 0.6222,
+      "Rejected": 0.3778
+    },
+    "imbalance_ratio": 1.6466212027278364
+  },
+  "is_valid": false,
+  "hard_failures": [
+    "out_of_range_values_in_residential_assets_value"
+  ]
+}

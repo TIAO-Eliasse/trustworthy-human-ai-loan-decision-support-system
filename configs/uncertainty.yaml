@@ -1,0 +1,36 @@
+# Configuration for Module 4: Uncertainty Estimation
+# Every path is resolved relative to the project root (the directory containing this configs/ folder).
+
+seed: 42
+
+data:
+  processed_dir: "data/processed"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  # Module 3's selected best calibrated model.
+  calibrated_model_path: "artifacts/calibration/best_calibrated_model.pkl"
+
+uncertainty:
+  n_confidence_tiers: 5
+  n_risk_coverage_thresholds: 100
+  entropy_base: null  # null = natural log (nats)
+
+thresholds:
+  # Automatic AI Decision allowed only where empirical risk (on validation) is
+  # at most `auto_risk_factor` x the model's overall validation error rate.
+  auto_risk_factor: 0.5
+  # Human Review allowed where risk is at most `human_risk_factor` x the
+  # overall error rate (i.e. at least as reliable as the model's average).
+  # Below this -> Senior Expert Review.
+  human_risk_factor: 1.0
+
+reports:
+  figures_dir: "reports/figures/uncertainty"
+  confidence_scores_path: "reports/confidence_scores.csv"
+  uncertainty_scores_path: "reports/uncertainty_scores.csv"
+  risk_coverage_results_path: "reports/risk_coverage_results.csv"
+  thresholds_path: "reports/uncertainty_thresholds.json"
+  report_path: "reports/uncertainty_report.md"

@@ -1,0 +1,30 @@
+# Configuration for Module 3: Probability Calibration
+# Every path is resolved relative to the project root (the directory containing this configs/ folder).
+
+seed: 42
+
+data:
+  processed_dir: "data/processed"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  # Per Module 2's documented decision: calibrate the UNTUNED baseline model,
+  # not the fully tuned one -- the tuned model is 100% correct with near-0/1
+  # probabilities and has nothing genuine left to calibrate.
+  base_model_path: "artifacts/models/baseline_random_forest.pkl"
+
+calibration:
+  methods: ["sigmoid", "isotonic"]
+  n_bins: 10
+
+reports:
+  figures_dir: "reports/figures/calibration"
+  calibration_report_path: "reports/calibration_report.json"
+
+artifacts:
+  model_dir: "artifacts/calibration"
+  best_calibrated_model_filename: "best_calibrated_model.pkl"
+  sigmoid_model_filename: "calibrated_sigmoid.pkl"
+  isotonic_model_filename: "calibrated_isotonic.pkl"

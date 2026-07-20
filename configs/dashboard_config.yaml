@@ -1,0 +1,13 @@
+# Module 8: Streamlit dashboard. References every upstream module's config
+# instead of duplicating report/artifact paths -- the dashboard never
+# re-derives a path some other module's config already owns.
+
+seed: 42
+
+assistant_config_path: "configs/assistant_config.yaml"
+model_training_config_path: "configs/model_training_no_cibil_extended.yaml"
+calibration_config_path: "configs/calibration_no_cibil_extended.yaml"
+uncertainty_config_path: "configs/uncertainty_no_cibil_extended.yaml"
+
+app_title: "Trustworthy Human-AI Loan Decision Support System"
+model_version_label: "Stage B (no-cibil_score, extended features)"

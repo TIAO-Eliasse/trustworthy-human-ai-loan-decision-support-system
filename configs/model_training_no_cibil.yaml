@@ -1,0 +1,68 @@
+# Ablation variant of Module 2: Model Development, trained on the no-cibil_score
+# processed data (see configs/data_engineering_no_cibil.yaml for rationale).
+# Same code, only data/output paths AND the search robustness settings differ
+# from configs/model_training.yaml -- the official pipeline is untouched.
+#
+# The search strategy here is deliberately more robust than the official
+# pipeline's: without cibil_score the signal is weak (ROC-AUC ~0.60, barely
+# above chance), so a single 5-fold CV pass during search is noisy enough
+# that "best" hyperparameters can just be fitting fold noise rather than a
+# real improvement (this is exactly what happened on the first no-cibil run
+# -- the "tuned" model scored worse than baseline on held-out data). Using
+# cv_repeats=3 triples the folds evaluated per candidate (15 total) to
+# average out that noise, and class_weight_options is fixed to ["balanced"]
+# so the search can't trade away minority-class recall for a noise-level
+# AUC gain, matching the baseline's fixed class_weight for a fair comparison.
+
+seed: 42
+
+data:
+  processed_dir: "data/processed_no_cibil"
+  train_file: "train.csv"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  n_estimators: 300
+  max_depth: null
+  min_samples_split: 2
+  min_samples_leaf: 1
+  max_features: "sqrt"
+  bootstrap: true
+  class_weight: "balanced"
+
+search:
+  scoring: "roc_auc"
+  randomized:
+    n_iter: 40
+    cv_folds: 5
+    cv_repeats: 3
+    class_weight_options: ["balanced"]
+  grid:
+    cv_folds: 5
+    cv_repeats: 3
+    n_estimators_span: 100
+    max_depth_span: 5
+    min_samples_split_span: 2
+    min_samples_leaf_span: 2
+
+cv:
+  n_splits: 10
+  n_repeats: 5
+
+evaluation:
+  decision_threshold: 0.5
+
+reports:
+  figures_dir: "reports/figures/model_no_cibil"
+  metrics_report_path: "reports/model_metrics_no_cibil.json"
+  cv_results_path: "reports/model_cv_results_no_cibil.json"
+  training_config_snapshot_path: "reports/model_training_config_no_cibil.json"
+
+artifacts:
+  model_dir: "artifacts/models_no_cibil"
+  best_model_filename: "best_random_forest.pkl"
+  baseline_model_filename: "baseline_random_forest.pkl"
+  randomized_search_path: "artifacts/models_no_cibil/randomized_search.joblib"
+  grid_search_path: "artifacts/models_no_cibil/grid_search.joblib"

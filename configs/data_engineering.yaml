@@ -1,0 +1,60 @@
+# Configuration for Module 1: Data Engineering
+# Every path is resolved relative to the project root (the directory containing this configs/ folder).
+
+seed: 42
+
+data:
+  raw_path: "Loan_approval_dataset.csv"
+  target_column: "loan_status"
+  id_column: "loan_id"
+
+columns:
+  numerical:
+    - "no_of_dependents"
+    - "income_annum"
+    - "loan_amount"
+    - "loan_term"
+    - "cibil_score"
+    - "residential_assets_value"
+    - "commercial_assets_value"
+    - "luxury_assets_value"
+    - "bank_asset_value"
+  categorical:
+    - "education"
+    - "self_employed"
+
+validation:
+  allowed_categorical_values:
+    education: ["Graduate", "Not Graduate"]
+    self_employed: ["Yes", "No"]
+  allowed_target_values: ["Approved", "Rejected"]
+  numerical_ranges:
+    no_of_dependents: [0, 20]
+    income_annum: [0, null]
+    loan_amount: [0, null]
+    loan_term: [1, 40]
+    cibil_score: [300, 900]
+    residential_assets_value: [0, null]
+    commercial_assets_value: [0, null]
+    luxury_assets_value: [0, null]
+    bank_asset_value: [0, null]
+
+split:
+  train_size: 0.7
+  val_size: 0.15
+  test_size: 0.15
+  stratify: true
+
+feature_engineering:
+  add_domain_ratios: true
+  scale_numeric: true
+
+reports:
+  figures_dir: "reports/figures"
+  validation_report_path: "reports/validation_report.json"
+  summary_report_path: "reports/summary_report.json"
+
+artifacts:
+  processed_dir: "data/processed"
+  pipeline_path: "artifacts/preprocessing/pipeline.joblib"
+  target_encoder_path: "artifacts/preprocessing/target_encoder.joblib"

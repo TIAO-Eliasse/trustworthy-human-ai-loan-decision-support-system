@@ -1,0 +1,30 @@
+# Stage B of the no-cibil_score ablation: uncertainty analysis of the Stage B
+# calibrated model (extended features).
+
+seed: 42
+
+data:
+  processed_dir: "data/processed_no_cibil_extended"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  calibrated_model_path: "artifacts/calibration_no_cibil_extended/best_calibrated_model.pkl"
+
+uncertainty:
+  n_confidence_tiers: 5
+  n_risk_coverage_thresholds: 100
+  entropy_base: null
+
+thresholds:
+  auto_risk_factor: 0.5
+  human_risk_factor: 1.0
+
+reports:
+  figures_dir: "reports/figures/uncertainty_no_cibil_extended"
+  confidence_scores_path: "reports/confidence_scores_no_cibil_extended.csv"
+  uncertainty_scores_path: "reports/uncertainty_scores_no_cibil_extended.csv"
+  risk_coverage_results_path: "reports/risk_coverage_results_no_cibil_extended.csv"
+  thresholds_path: "reports/uncertainty_thresholds_no_cibil_extended.json"
+  report_path: "reports/uncertainty_report_no_cibil_extended.md"

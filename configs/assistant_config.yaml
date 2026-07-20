@@ -1,0 +1,45 @@
+# Module 7: AI Decision Assistant. References the existing Module 6 (XAI)
+# and Module 5 (Human-AI) configs rather than duplicating model/pipeline
+# paths -- the assistant is an orchestration layer, never a second source
+# of truth for artifact locations.
+
+seed: 42
+
+xai_config_path: "configs/xai_no_cibil_extended.yaml"
+human_ai_config_path: "configs/human_ai_no_cibil_extended.yaml"
+
+memory_max_turns: 20
+
+# Bank policies: human-readable compliance checks over an applicant's raw
+# fields (real units, e.g. rupees), distinct from Module 5's cost-based
+# routing rules. `metric` must be one of the named metrics implemented in
+# loan_ai/assistant/business_rules.py -- a fixed vocabulary, not an
+# arbitrary expression.
+bank_policies:
+  - name: "Minimum annual income"
+    description: "Applicant's annual income must be at least 1,000,000."
+    metric: "income_annum"
+    operator: "min"
+    threshold: 1000000
+    severity: "blocking"
+
+  - name: "Minimum loan term"
+    description: "Loan term must be at least 2 years, to avoid an unsustainably short repayment window."
+    metric: "loan_term"
+    operator: "min"
+    threshold: 2
+    severity: "warning"
+
+  - name: "Maximum loan-to-income ratio"
+    description: "Requested loan amount must not exceed 10x annual income."
+    metric: "loan_to_income_ratio"
+    operator: "max"
+    threshold: 10.0
+    severity: "blocking"
+
+  - name: "Minimum collateral coverage"
+    description: "Total declared assets must cover at least 20% of the requested loan amount."
+    metric: "collateral_coverage_ratio"
+    operator: "min"
+    threshold: 0.2
+    severity: "warning"

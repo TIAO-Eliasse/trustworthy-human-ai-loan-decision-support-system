@@ -1,0 +1,70 @@
+# Ablation variant of Module 1: Data Engineering, WITHOUT cibil_score as a feature.
+#
+# Rationale (see README, "Feature ablation: without cibil_score"): cibil_score is not raw
+# applicant data -- it is itself the output of a third-party credit bureau's proprietary
+# model, and it alone accounts for ~85% of feature importance in the official pipeline.
+# This variant asks what the model learns from the applicant's own raw financial data
+# instead of leaning on that external, pre-computed score. Same code, same raw dataset,
+# only the feature list and output paths differ from configs/data_engineering.yaml -- the
+# official pipeline is untouched.
+
+seed: 42
+
+data:
+  raw_path: "Loan_approval_dataset.csv"
+  target_column: "loan_status"
+  id_column: "loan_id"
+
+columns:
+  numerical:
+    - "no_of_dependents"
+    - "income_annum"
+    - "loan_amount"
+    - "loan_term"
+    # cibil_score intentionally excluded -- see rationale above.
+    - "residential_assets_value"
+    - "commercial_assets_value"
+    - "luxury_assets_value"
+    - "bank_asset_value"
+  categorical:
+    - "education"
+    - "self_employed"
+
+validation:
+  allowed_categorical_values:
+    education: ["Graduate", "Not Graduate"]
+    self_employed: ["Yes", "No"]
+  allowed_target_values: ["Approved", "Rejected"]
+  numerical_ranges:
+    # cibil_score is still validated for raw-data quality even though it is
+    # excluded as a model feature below -- validation describes the raw
+    # dataset, independent of which columns become features.
+    no_of_dependents: [0, 20]
+    income_annum: [0, null]
+    loan_amount: [0, null]
+    loan_term: [1, 40]
+    cibil_score: [300, 900]
+    residential_assets_value: [0, null]
+    commercial_assets_value: [0, null]
+    luxury_assets_value: [0, null]
+    bank_asset_value: [0, null]
+
+split:
+  train_size: 0.7
+  val_size: 0.15
+  test_size: 0.15
+  stratify: true
+
+feature_engineering:
+  add_domain_ratios: true
+  scale_numeric: true
+
+reports:
+  figures_dir: "reports/figures/no_cibil"
+  validation_report_path: "reports/validation_report_no_cibil.json"
+  summary_report_path: "reports/summary_report_no_cibil.json"
+
+artifacts:
+  processed_dir: "data/processed_no_cibil"
+  pipeline_path: "artifacts/preprocessing_no_cibil/pipeline.joblib"
+  target_encoder_path: "artifacts/preprocessing_no_cibil/target_encoder.joblib"

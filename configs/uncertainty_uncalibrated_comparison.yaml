@@ -1,0 +1,43 @@
+# Secondary / comparison configuration for Module 4: Uncertainty Estimation.
+#
+# The OFFICIAL Module 4 output uses configs/uncertainty.yaml, which analyzes
+# artifacts/calibration/best_calibrated_model.pkl (per Module 3's decision).
+# That model turns out to be 100% correct on both validation and test, which
+# makes the confidence-based thresholds/tiers/AURC degenerate (a single
+# point) -- an honest, real finding, not a bug.
+#
+# This file reuses the exact same pipeline code (loan_ai/uncertainty/), only
+# pointed at the UNCALIBRATED baseline model instead, which still has 2 real
+# errors on the test set. It exists purely as a pedagogical side-by-side: a
+# non-degenerate risk-coverage curve and selective-prediction analysis to
+# contrast against the (correctly) degenerate calibrated-model result.
+# Nothing about the official Module 4 deliverables changes.
+
+seed: 42
+
+data:
+  processed_dir: "data/processed"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  # Deliberately the UNCALIBRATED baseline model, not Module 3's output.
+  calibrated_model_path: "artifacts/models/baseline_random_forest.pkl"
+
+uncertainty:
+  n_confidence_tiers: 5
+  n_risk_coverage_thresholds: 100
+  entropy_base: null
+
+thresholds:
+  auto_risk_factor: 0.5
+  human_risk_factor: 1.0
+
+reports:
+  figures_dir: "reports/figures/uncertainty_uncalibrated_comparison"
+  confidence_scores_path: "reports/confidence_scores_uncalibrated_comparison.csv"
+  uncertainty_scores_path: "reports/uncertainty_scores_uncalibrated_comparison.csv"
+  risk_coverage_results_path: "reports/risk_coverage_results_uncalibrated_comparison.csv"
+  thresholds_path: "reports/uncertainty_thresholds_uncalibrated_comparison.json"
+  report_path: "reports/uncertainty_report_uncalibrated_comparison.md"

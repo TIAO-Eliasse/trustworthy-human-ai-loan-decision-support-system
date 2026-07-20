@@ -1,0 +1,28 @@
+# Stage B of the no-cibil_score ablation: calibrates the Stage B baseline model
+# (extended features). Same policy as the other calibration configs: calibrate
+# the untuned baseline, not the tuned model.
+
+seed: 42
+
+data:
+  processed_dir: "data/processed_no_cibil_extended"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  target_column: "loan_status"
+
+model:
+  base_model_path: "artifacts/models_no_cibil_extended/baseline_random_forest.pkl"
+
+calibration:
+  methods: ["sigmoid", "isotonic"]
+  n_bins: 10
+
+reports:
+  figures_dir: "reports/figures/calibration_no_cibil_extended"
+  calibration_report_path: "reports/calibration_report_no_cibil_extended.json"
+
+artifacts:
+  model_dir: "artifacts/calibration_no_cibil_extended"
+  best_calibrated_model_filename: "best_calibrated_model.pkl"
+  sigmoid_model_filename: "calibrated_sigmoid.pkl"
+  isotonic_model_filename: "calibrated_isotonic.pkl"

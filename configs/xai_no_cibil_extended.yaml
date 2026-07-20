@@ -1,0 +1,54 @@
+# Module 6: Explainable AI, built on the official Stage B no-cibil_score
+# model (extended features) -- see the "Official model decision" callout
+# in README.md.
+
+seed: 42
+
+data:
+  processed_dir: "data/processed_no_cibil_extended"
+  test_file: "test.csv"
+  target_column: "loan_status"
+  raw_config_path: "configs/data_engineering_no_cibil_extended.yaml"
+
+model:
+  calibrated_model_path: "artifacts/calibration_no_cibil_extended/best_calibrated_model.pkl"
+  pipeline_path: "artifacts/preprocessing_no_cibil_extended/pipeline.joblib"
+  target_encoder_path: "artifacts/preprocessing_no_cibil_extended/target_encoder.joblib"
+
+global_explanations:
+  n_background_samples: 200
+  n_pdp_ice_samples: 100
+  pdp_ice_grid_resolution: 20
+  top_n_features: 10
+
+local_explanations:
+  top_k_features: 5
+
+counterfactual:
+  actionable_features:
+    - "income_annum"
+    - "loan_amount"
+    - "loan_term"
+    - "residential_assets_value"
+    - "commercial_assets_value"
+    - "luxury_assets_value"
+    - "bank_asset_value"
+  target_probability_margin: 0.05
+  max_relative_change: 1.0
+  search_tolerance: 0.01
+  max_search_iterations: 40
+
+interactions:
+  n_interaction_samples: 80
+  top_n_pairs: 10
+
+examples:
+  n_examples: 4
+
+reports:
+  figures_dir: "reports/figures/xai_no_cibil_extended"
+  global_importance_path: "reports/global_feature_importance_no_cibil_extended.csv"
+  global_report_path: "reports/global_report_no_cibil_extended.md"
+  individual_report_path: "reports/individual_report_no_cibil_extended.md"
+  counterfactual_report_path: "reports/counterfactual_report_no_cibil_extended.md"
+  interactions_report_path: "reports/interactions_report_no_cibil_extended.md"
