@@ -5,48 +5,12 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from loan_ai.dashboard.components.charts import (
-    calibration_curve_chart,
-    confusion_matrix_chart,
     coverage_accuracy_chart,
-    cv_score_distribution_chart,
     feature_contribution_bar_chart,
-    pr_curve_chart,
     risk_coverage_chart,
-    roc_curve_chart,
     shap_waterfall_chart,
     what_if_comparison_chart,
 )
-
-
-def _synthetic_binary_data(n: int = 60, seed: int = 0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    rng = np.random.RandomState(seed)
-    y_true = rng.randint(0, 2, n)
-    y_proba = np.clip(y_true * 0.6 + rng.uniform(0, 0.4, n), 0, 1)
-    y_pred = (y_proba >= 0.5).astype(int)
-    return y_true, y_pred, y_proba
-
-
-def test_roc_and_pr_curves_return_figures() -> None:
-    y_true, _, y_proba = _synthetic_binary_data()
-
-    assert isinstance(roc_curve_chart(y_true, y_proba, "light"), go.Figure)
-    assert isinstance(pr_curve_chart(y_true, y_proba, "dark"), go.Figure)
-
-
-def test_confusion_matrix_chart_returns_figure() -> None:
-    y_true, y_pred, _ = _synthetic_binary_data()
-
-    fig = confusion_matrix_chart(y_true, y_pred, "light")
-
-    assert isinstance(fig, go.Figure)
-
-
-def test_calibration_curve_chart_returns_figure() -> None:
-    y_true, _, y_proba = _synthetic_binary_data()
-
-    fig = calibration_curve_chart(y_true, y_proba, "light", n_bins=5)
-
-    assert isinstance(fig, go.Figure)
 
 
 def test_risk_coverage_and_coverage_accuracy_charts() -> None:
@@ -86,11 +50,5 @@ def test_feature_contribution_bar_chart_colors_by_sign() -> None:
 
 def test_what_if_comparison_chart_returns_figure() -> None:
     fig = what_if_comparison_chart(0.4, 0.6, "light")
-
-    assert isinstance(fig, go.Figure)
-
-
-def test_cv_score_distribution_chart_returns_figure() -> None:
-    fig = cv_score_distribution_chart([0.58, 0.6, 0.59, 0.61], "dark")
 
     assert isinstance(fig, go.Figure)

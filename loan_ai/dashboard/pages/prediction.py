@@ -61,8 +61,12 @@ def _render_result(raw_applicant: dict) -> None:
         {
             "prediction": prediction.data["prediction"],
             "proba_approve": prediction.data["proba_approve"],
+            "confidence": prediction.data["confidence"],
             "trust_score": trust.data["trust_score"],
+            "uncertainty_score": risk.data["uncertainty_score"],
             "decision_state": routing.data["decision_state"],
+            "min_expected_cost": routing.data["min_expected_cost"],
+            "triggered_business_rules": routing.data["triggered_business_rules"],
         },
     )
 
@@ -96,18 +100,17 @@ def _render_result(raw_applicant: dict) -> None:
             uncertainty_gauge(risk.data["uncertainty_score"], theme_mode), use_container_width=True
         )
 
-    section_title("Human-AI Routing")
-    st.write(
-        f"This application is routed to **{routing.data['decision_state']}** "
-        f"(expected cost {routing.data['min_expected_cost']:.2f})."
-    )
-    if routing.data["triggered_business_rules"]:
-        st.caption(
-            "Triggered safety rule(s): " + ", ".join(routing.data["triggered_business_rules"])
+    with st.expander(f"Human-AI routing: {routing.data['decision_state']}", expanded=False):
+        st.write(
+            f"This application is routed to **{routing.data['decision_state']}** "
+            f"(expected cost {routing.data['min_expected_cost']:.2f})."
         )
+        if routing.data["triggered_business_rules"]:
+            st.caption(
+                "Triggered safety rule(s): " + ", ".join(routing.data["triggered_business_rules"])
+            )
 
-    st.success(
-        "Continue to **Decision Explanation** or **Uncertainty Analysis** to see why, "
-        "or ask the **AI Assistant** about this applicant.",
-        icon=":material/arrow_forward:",
+    st.caption(
+        ":material/arrow_forward: Continue to **Decision Explanation** or "
+        "**Uncertainty Analysis**, or ask the **AI Assistant**."
     )

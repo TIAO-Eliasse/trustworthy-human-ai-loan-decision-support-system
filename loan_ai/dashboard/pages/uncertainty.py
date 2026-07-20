@@ -22,13 +22,14 @@ def render() -> None:
     st.title("Uncertainty Analysis")
     theme_mode = state.get_theme_mode()
 
-    st.markdown(
-        "> **Why uncertainty matters**: a calibrated probability alone can still hide a "
-        "confidently-wrong prediction. Entropy captures total predictive uncertainty; "
-        "Random Forest tree-to-tree disagreement captures *epistemic* uncertainty "
-        "specifically -- the model's own internal disagreement, invisible in the "
-        "averaged probability alone."
-    )
+    with st.expander("Why uncertainty matters", expanded=False):
+        st.markdown(
+            "A calibrated probability alone can still hide a confidently-wrong "
+            "prediction. Entropy captures total predictive uncertainty; Random Forest "
+            "tree-to-tree disagreement captures *epistemic* uncertainty specifically -- "
+            "the model's own internal disagreement, invisible in the averaged "
+            "probability alone."
+        )
 
     raw_applicant = state.get_active_applicant()
     if raw_applicant is not None:

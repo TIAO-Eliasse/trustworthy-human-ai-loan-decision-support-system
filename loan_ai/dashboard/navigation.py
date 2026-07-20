@@ -1,6 +1,10 @@
-"""Declares the 9 pages via ``st.navigation``/``st.Page`` (the modern,
+"""Declares the pages via ``st.navigation``/``st.Page`` (the modern,
 explicit API) rather than Streamlit's filename-based ``pages/`` auto-discovery
 -- every page is a plain, directly-testable Python function.
+
+Only end-user-facing pages are wired here. Model governance/administration
+pages are intentionally not part of this build -- a loan officer using this
+tool does not need visibility into model internals or system configuration.
 """
 
 from __future__ import annotations
@@ -8,20 +12,17 @@ from __future__ import annotations
 import streamlit as st
 
 from loan_ai.dashboard.pages import (
-    about,
-    admin,
     assistant,
     explanations,
     home,
     human_review,
-    performance,
     prediction,
     uncertainty,
 )
 
 
 def build_navigation() -> st.navigation:
-    """Construct the sidebar navigation with all 9 pages, grouped logically."""
+    """Construct the sidebar navigation with all pages, grouped logically."""
     pages = [
         st.Page(
             home.render, title="Home", icon=":material/home:", url_path="home", default=True
@@ -53,15 +54,5 @@ def build_navigation() -> st.navigation:
         st.Page(
             assistant.render, title="AI Assistant", icon=":material/forum:", url_path="assistant"
         ),
-        st.Page(
-            performance.render,
-            title="Model Performance",
-            icon=":material/monitoring:",
-            url_path="performance",
-        ),
-        st.Page(
-            admin.render, title="Administration", icon=":material/settings:", url_path="admin"
-        ),
-        st.Page(about.render, title="About", icon=":material/info:", url_path="about"),
     ]
     return st.navigation(pages)

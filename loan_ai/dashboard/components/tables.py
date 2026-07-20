@@ -28,11 +28,11 @@ def prediction_history_table(history: list[dict[str, Any]]) -> None:
 def human_review_queue_table(df: pd.DataFrame) -> None:
     display = df.rename(
         columns={
-            "loan_amount": "Loan amount (scaled)",
+            "applicant_key": "ID",
             "confidence": "Confidence",
             "uncertainty_score": "Uncertainty",
             "min_expected_cost": "Expected cost",
-            "decision_state": "Routing",
+            "decision_state": "Routing reason",
         }
     )
     st.dataframe(display, use_container_width=True, hide_index=True)

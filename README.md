@@ -1231,19 +1231,21 @@ Requires Modules 1, 3, 5, and 6 to have already been run at least once (see
 [`docs/deployment_guide.md`](docs/deployment_guide.md) for the exact command sequence).
 Opens at `http://localhost:8501`.
 
-### The 9 pages
+### The 6 pages
+
+Only end-user-facing pages are wired into the app: a loan officer working individual
+cases does not need visibility into model governance metrics or system configuration, so
+Model Performance, Administration, and About pages were deliberately left out of this
+build (that information still exists as computed reports and in this documentation).
 
 | Page | Shows |
 |---|---|
-| Home | System-wide KPIs (model version, calibration status, mean trust score, automation/human-review rate), architecture diagram, Responsible AI workflow |
+| Home | Short app introduction plus a directory of the other pages |
 | Loan Prediction | Applicant intake form -> prediction, probabilities, confidence/trust/uncertainty gauges, routing decision |
 | Decision Explanation | SHAP waterfall, force plot, feature contributions, counterfactual recommendation, What-If simulator, natural-language explanation |
 | Uncertainty Analysis | Applicant-level gauges + entropy/tree-disagreement, plus population-level risk-coverage, histograms, coverage-vs-accuracy |
-| Human Review | Module 5's escalated-case queue; reviewers can Approve/Reject/Request more information (persisted to `reports/human_review_decisions.csv`) |
+| Human Review | This session's live escalated-case queue (built from Loan Prediction submissions, not a test-set sample); reviewers can Approve/Reject/Request more information (persisted to `reports/human_review_decisions.csv`) |
 | AI Assistant | A chat interface over Module 7's `AIDecisionAssistant` -- still no external LLM |
-| Model Performance | Accuracy/precision/recall/F1/ROC-AUC/PR-AUC/ECE, live ROC/PR/confusion-matrix/calibration curves, CV statistics, learning curve |
-| Administration | Read-only configuration, thresholds, cost model, bank policies, and system logs |
-| About | Project scope, dataset disclaimer, known limitations |
 
 Full per-page walkthrough: [`docs/dashboard_user_guide.md`](docs/dashboard_user_guide.md).
 
@@ -1280,16 +1282,16 @@ dragging a slider never triggers the pipeline until the user explicitly submits.
 
 ### Testing
 
-29 tests (`tests/unit/dashboard/`): 12 end-to-end page tests using
+22 tests (`tests/unit/dashboard/`): 9 end-to-end page tests using
 `streamlit.testing.v1.AppTest` (headless, no browser) against the **real** Stage B
-artifacts on disk -- covering every one of the 9 pages both with and without an active
+artifacts on disk -- covering every one of the 6 pages both with and without an active
 applicant, a real form submission producing a decision, a real AI Assistant chat
 exchange, and the full `app.py` entry point through `st.navigation`; plus pure unit tests
-for the theme system and 8 Plotly chart builders. One real bug was caught and fixed
-during this testing: all 9 pages share the function name `render`, which made
-`st.navigation` infer a colliding URL pathname for every page until an explicit
-`url_path` was added to each `st.Page(...)` call. Full conventions (including the
-self-contained-script requirement for `AppTest.from_function`) in
+for the theme system, applicant validation, and the Plotly chart builders. One real bug
+was caught and fixed during this testing: every page shares the function name `render`,
+which made `st.navigation` infer a colliding URL pathname for every page until an
+explicit `url_path` was added to each `st.Page(...)` call. Full conventions (including
+the self-contained-script requirement for `AppTest.from_function`) in
 [`docs/developer_guide.md`](docs/developer_guide.md).
 
 ### Documentation

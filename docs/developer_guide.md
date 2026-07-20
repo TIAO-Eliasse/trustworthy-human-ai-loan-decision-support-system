@@ -100,7 +100,7 @@ accessors after the first `.run()`, e.g. `at.button[0].click().run()` or
 
 ## Common pitfalls (found during this module's development)
 
-- **Page routing collisions**: every `render()` function shares its name across all 9
+- **Page routing collisions**: every `render()` function shares its name across all
   page modules -- always pass an explicit `url_path` to `st.Page(...)`.
 - **`sys.path` + E402**: `ruff`'s E402 rule tolerates a single inline
   `sys.path.insert(0, str(Path(__file__).resolve()....))` statement before the import

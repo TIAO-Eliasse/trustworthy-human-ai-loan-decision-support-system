@@ -6,6 +6,17 @@ explicit toggle (``st.session_state.theme_mode``, set from the sidebar) --
 every card, chart, and gauge in this dashboard reads from that single flag,
 so the whole UI (custom CSS *and* Plotly figures) stays consistent, even
 though it is independent of Streamlit's own native theme switch.
+
+Palette: a deep navy (trust, stability) paired with a single teal accent
+(calls to action, highlights) on neutral slate surfaces, with color used
+functionally -- red reserved for rejection/errors, green for approval/
+success -- per common fintech UI conventions. ``.streamlit/config.toml``
+mirrors the accent as Streamlit's native ``primaryColor`` so built-in
+widgets (buttons, toggles, sliders) match the custom CSS below. The light
+canvas is a visibly toned slate, not `#FFFFFF` -- a stark white page (with
+white cards on top) reads as flat/clinical and was a specific complaint;
+2026 dashboard UI guidance likewise moves away from clinical pure white
+toward soft, toned neutrals for exactly this reason.
 """
 
 from __future__ import annotations
@@ -14,20 +25,21 @@ LIGHT = "light"
 DARK = "dark"
 
 BRAND_COLORS = {
-    "primary": "#1f4e8c",
-    "primary_light": "#3b6fb0",
-    "success": "#1e8e5a",
-    "warning": "#c98a1d",
-    "danger": "#c0392b",
-    "neutral": "#6b7280",
-    "info": "#2563a8",
+    "primary": "#0B2E4E",  # deep navy -- headings, primary chart series
+    "primary_light": "#1E5F8C",  # lighter navy -- secondary accents, hover states
+    "accent": "#0E9488",  # teal -- calls to action, highlights (matches config.toml)
+    "success": "#15803D",
+    "warning": "#B45309",
+    "danger": "#B91C1C",
+    "neutral": "#64748B",
+    "info": "#1D4ED8",
 }
 
 _STATE_COLORS = {
     "Automatic Approval": BRAND_COLORS["success"],
     "Automatic Rejection": BRAND_COLORS["danger"],
     "Human Review": BRAND_COLORS["warning"],
-    "Senior Expert Review": "#8e44ad",
+    "Senior Expert Review": "#6D28D9",
     "Approved": BRAND_COLORS["success"],
     "Rejected": BRAND_COLORS["danger"],
 }
@@ -45,17 +57,19 @@ def plotly_template(theme_mode: str) -> str:
 
 def _css(theme_mode: str) -> str:
     if theme_mode == DARK:
-        bg = "#111827"
-        card_bg = "#1c2536"
-        text = "#e5e7eb"
-        subtext = "#9ca3af"
-        border = "#2d3748"
+        bg = "#0B1220"
+        card_bg = "#141B2D"
+        text = "#E5E9F0"
+        subtext = "#94A3B8"
+        border = "#243049"
     else:
-        bg = "#f7f9fc"
-        card_bg = "#ffffff"
-        text = "#1a202c"
-        subtext = "#5b6472"
-        border = "#e5e9f0"
+        # A visibly toned slate canvas, not stark/clinical white -- cards (pure white)
+        # read as distinct surfaces against it instead of the whole page blending flat.
+        bg = "#EBF0F6"
+        card_bg = "#FFFFFF"
+        text = "#0F172A"
+        subtext = "#64748B"
+        border = "#D7E0EA"
 
     return f"""
 <style>
@@ -66,22 +80,29 @@ def _css(theme_mode: str) -> str:
     --lds-subtext: {subtext};
     --lds-border: {border};
     --lds-primary: {BRAND_COLORS["primary"]};
+    --lds-accent: {BRAND_COLORS["accent"]};
 }}
 .stApp {{
     background-color: var(--lds-bg);
 }}
 h1, h2, h3, h4 {{
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
     color: var(--lds-text);
     letter-spacing: -0.01em;
 }}
 .lds-card {{
     background-color: var(--lds-card-bg);
     border: 1px solid var(--lds-border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 1.1rem 1.3rem;
     margin-bottom: 0.9rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}}
+.lds-card:hover {{
+    border-color: var(--lds-accent);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
 }}
 .lds-metric-label {{
     font-size: 0.80rem;
@@ -105,6 +126,7 @@ h1, h2, h3, h4 {{
     border-radius: 999px;
     font-weight: 600;
     font-size: 0.9rem;
+    letter-spacing: 0.01em;
     color: white;
 }}
 .lds-section-title {{
@@ -112,7 +134,7 @@ h1, h2, h3, h4 {{
     font-weight: 600;
     color: var(--lds-text);
     margin: 0.4rem 0 0.6rem 0;
-    border-left: 4px solid var(--lds-primary);
+    border-left: 4px solid var(--lds-accent);
     padding-left: 0.6rem;
 }}
 .lds-chat-bubble-user {{

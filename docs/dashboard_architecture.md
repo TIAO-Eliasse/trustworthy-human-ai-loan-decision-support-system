@@ -17,12 +17,12 @@ streamlit run loan_ai/dashboard/app.py
 app.py            -- st.set_page_config, session-state init, CSS injection, logging
       |
       v
-navigation.py      -- st.navigation([st.Page(page.render, ...) for page in 9 pages])
+navigation.py      -- st.navigation([st.Page(page.render, ...) for page in 6 pages])
       |
       v
    pages/*.py       -- one render() function per page (Home, Loan Prediction,
                         Decision Explanation, Uncertainty Analysis, Human Review,
-                        AI Assistant, Model Performance, Administration, About)
+                        AI Assistant)
       |
       v
 components/*.py     -- cards, charts, gauges, forms, tables, sidebar (shared, reusable)
@@ -50,15 +50,19 @@ its first startup with exactly this error during development — see Testing bel
 
 | Page | Purpose |
 |---|---|
-| Home | Executive/system-wide overview — KPIs, architecture, Responsible AI workflow. Never a single case. |
+| Home | App introduction plus a brief directory of the other pages. Never a single case. |
 | Loan Prediction | Entry point for a new applicant — captures raw fields, runs the full decision pipeline once. |
 | Decision Explanation | Answers "why" for the active applicant (Module 6: SHAP, counterfactual, what-if). |
 | Uncertainty Analysis | Answers "how much to trust this" — applicant gauges + population-level diagnostics (Module 4/6). |
-| Human Review | The reviewer queue for Module 5's escalated decisions, with a recordable decision. |
+| Human Review | This session's live reviewer queue for Module 5's escalated decisions, with a recordable decision. |
 | AI Assistant | Conversational Q&A over the active applicant (Module 7, no LLM). |
-| Model Performance | System-wide model governance metrics (Modules 2/3) — never a single applicant. |
-| Administration | Read-only configuration/threshold/log inspection — traceability and audit. |
-| About | Project scope, dataset disclaimer, known limitations, doc links. |
+
+Model governance (accuracy/ROC-AUC/calibration curves) and administration (config/threshold
+inspection, logs) pages were deliberately left out of this build: the intended user is a
+loan officer working individual cases, who does not need model-internals or system-config
+visibility. That information still exists as already-computed reports under `reports/` and
+remains fully documented in the module writeups (`docs/architecture.md`,
+`docs/xai_report.md`, etc.) for anyone auditing the system.
 
 ## Information flow between pages
 
@@ -68,22 +72,23 @@ Prediction** (a new form submission) or **Human Review** (selecting a queued cas
 read by **Decision Explanation**, **Uncertainty Analysis**, and **AI Assistant** — all
 three always describe the same applicant, computed exactly once per distinct applicant
 per session via `utils.explain_applicant` (`st.cache_data`-memoized). `prediction_history`
-accumulates every prediction made in the session (Loan Prediction page); `reviewer_decisions`
-persists human-review outcomes both in session state and to
-`reports/human_review_decisions.csv` (durable across app restarts). Nothing is computed
-twice with different logic across pages — e.g. Loan Prediction and AI Assistant both
-reach the same `HumanRoutingTool` through `AIDecisionAssistant.tool_router`, so they can
-never disagree.
+accumulates every prediction made in the session (Loan Prediction page) with the full
+routing detail (confidence, uncertainty, expected cost, triggered rules) already attached
+— **Human Review** derives its queue by filtering this same list for
+`decision_state in {"Human Review", "Senior Expert Review"}`, so it is never a second,
+disconnected source of applicants; a case only ever reaches the queue because Loan
+Prediction actually routed it there. `reviewer_decisions` persists human-review outcomes
+both in session state and to `reports/human_review_decisions.csv` (durable across app
+restarts). Nothing is computed twice with different logic across pages — e.g. Loan
+Prediction and AI Assistant both reach the same `HumanRoutingTool` through
+`AIDecisionAssistant.tool_router`, so they can never disagree.
 
 ## How the dashboard communicates with every backend module
 
 | Module | Dashboard access point |
 |---|---|
-| 1 (Data Engineering) | `utils.get_raw_test_data()` — reconstructs raw test applicants (Module 6's deterministic reload trick) |
-| 2 (Model Development) | `utils.get_model_training_config()` — CV results, learning curve figure |
-| 3 (Calibration) | `utils.get_calibration_config()` — selected model, full metrics + ECE/MCE |
 | 4 (Uncertainty) | `utils.get_uncertainty_scores()`, `utils.get_uncertainty_config()` — per-sample profile, risk-coverage |
-| 5 (Human-AI Collaboration) | `utils.get_routing_results()`, `utils.get_decision_summary()`, and live `HumanRoutingTool` calls via the assistant |
+| 5 (Human-AI Collaboration) | Live `HumanRoutingTool` calls via the assistant's `tool_router`, on every Loan Prediction submission |
 | 6 (Explainable AI) | `utils.explain_applicant()`, `utils.get_counterfactual()`, `utils.run_what_if()` — direct `LoanExplainer` calls |
 | 7 (AI Decision Assistant) | `utils.get_assistant()` — the single cached `AIDecisionAssistant`, used by both Loan Prediction (tools) and AI Assistant (chat) |
 

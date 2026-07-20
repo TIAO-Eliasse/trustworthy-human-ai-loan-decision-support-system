@@ -153,7 +153,33 @@ def test_uncertainty_page_with_applicant_renders_gauges_and_population_charts() 
     assert not at.exception
 
 
-def test_human_review_page_renders_queue() -> None:
+def test_human_review_page_shows_empty_state_with_no_session_predictions() -> None:
+    def script() -> None:
+        import sys
+
+        sys.path.insert(0, r"C:\Users\elias\OneDrive\Desktop\Industry Immersion\ML project")
+        import streamlit as st
+
+        from loan_ai.dashboard import state
+        from loan_ai.dashboard.pages import human_review
+
+        state.init_session_state()
+        # AppTest.from_function does not guarantee a clean session_state across
+        # sequential instances within the same pytest process (observed leakage
+        # from earlier tests' predictions) -- force the empty state explicitly
+        # rather than relying on that isolation.
+        st.session_state[state.PREDICTION_HISTORY] = []
+        human_review.render()
+
+    at = AppTest.from_function(script, default_timeout=_DEFAULT_TIMEOUT)
+    at.run()
+
+    assert not at.exception
+    assert len(at.dataframe) == 0
+    assert len(at.info) >= 1
+
+
+def test_human_review_page_renders_queue_from_session_predictions() -> None:
     def script() -> None:
         import sys
 
@@ -162,6 +188,30 @@ def test_human_review_page_renders_queue() -> None:
         from loan_ai.dashboard.pages import human_review
 
         state.init_session_state()
+        state.record_prediction(
+            {
+                "no_of_dependents": 2,
+                "income_annum": 5_000_000,
+                "loan_amount": 15_000_000,
+                "loan_term": 10,
+                "residential_assets_value": 4_000_000,
+                "commercial_assets_value": 2_000_000,
+                "luxury_assets_value": 1_000_000,
+                "bank_asset_value": 3_000_000,
+                "education": "Graduate",
+                "self_employed": "No",
+            },
+            {
+                "prediction": "Rejected",
+                "proba_approve": 0.4,
+                "confidence": 0.55,
+                "trust_score": 0.5,
+                "uncertainty_score": 0.7,
+                "decision_state": "Human Review",
+                "min_expected_cost": 0.3,
+                "triggered_business_rules": [],
+            },
+        )
         human_review.render()
 
     at = AppTest.from_function(script, default_timeout=_DEFAULT_TIMEOUT)
@@ -216,58 +266,6 @@ def test_assistant_page_chat_flow_via_suggested_question() -> None:
 
     assert not at.exception
     assert len(at.chat_message) >= 2
-
-
-def test_performance_page_renders_metrics_and_curves() -> None:
-    def script() -> None:
-        import sys
-
-        sys.path.insert(0, r"C:\Users\elias\OneDrive\Desktop\Industry Immersion\ML project")
-        from loan_ai.dashboard import state
-        from loan_ai.dashboard.pages import performance
-
-        state.init_session_state()
-        performance.render()
-
-    at = AppTest.from_function(script, default_timeout=_DEFAULT_TIMEOUT)
-    at.run()
-
-    assert not at.exception
-
-
-def test_admin_page_renders_configuration() -> None:
-    def script() -> None:
-        import sys
-
-        sys.path.insert(0, r"C:\Users\elias\OneDrive\Desktop\Industry Immersion\ML project")
-        from loan_ai.dashboard import state
-        from loan_ai.dashboard.pages import admin
-
-        state.init_session_state()
-        admin.render()
-
-    at = AppTest.from_function(script, default_timeout=_DEFAULT_TIMEOUT)
-    at.run()
-
-    assert not at.exception
-    assert len(at.json) >= 1
-
-
-def test_about_page_renders() -> None:
-    def script() -> None:
-        import sys
-
-        sys.path.insert(0, r"C:\Users\elias\OneDrive\Desktop\Industry Immersion\ML project")
-        from loan_ai.dashboard import state
-        from loan_ai.dashboard.pages import about
-
-        state.init_session_state()
-        about.render()
-
-    at = AppTest.from_function(script, default_timeout=_DEFAULT_TIMEOUT)
-    at.run()
-
-    assert not at.exception
 
 
 def test_full_app_navigation_reaches_every_page() -> None:

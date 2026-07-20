@@ -36,8 +36,8 @@ def _gauge(
     )
     fig.update_layout(
         template=plotly_template(theme_mode),
-        height=260,
-        margin={"l": 30, "r": 30, "t": 50, "b": 10},
+        height=190,
+        margin={"l": 20, "r": 20, "t": 40, "b": 5},
     )
     return fig
 

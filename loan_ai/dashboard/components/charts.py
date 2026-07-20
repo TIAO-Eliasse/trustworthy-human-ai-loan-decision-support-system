@@ -12,97 +12,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from sklearn.metrics import confusion_matrix, precision_recall_curve, roc_curve
 
-from loan_ai.calibration.utils import bin_by_predicted_probability
 from loan_ai.dashboard.theme import BRAND_COLORS, plotly_template
-
-
-def roc_curve_chart(y_true: np.ndarray, y_proba: np.ndarray, theme_mode: str) -> go.Figure:
-    fpr, tpr, _ = roc_curve(y_true, y_proba)
-    auc = float(np.trapezoid(tpr, fpr))
-    fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(x=fpr, y=tpr, mode="lines", name=f"ROC (AUC={auc:.3f})", line={"width": 3})
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=[0, 1], y=[0, 1], mode="lines", name="Chance", line={"dash": "dash", "color": "gray"}
-        )
-    )
-    fig.update_layout(
-        title="ROC Curve",
-        xaxis_title="False Positive Rate",
-        yaxis_title="True Positive Rate",
-        template=plotly_template(theme_mode),
-        height=380,
-    )
-    return fig
-
-
-def pr_curve_chart(y_true: np.ndarray, y_proba: np.ndarray, theme_mode: str) -> go.Figure:
-    precision, recall, _ = precision_recall_curve(y_true, y_proba)
-    fig = go.Figure(go.Scatter(x=recall, y=precision, mode="lines", line={"width": 3}))
-    fig.update_layout(
-        title="Precision-Recall Curve",
-        xaxis_title="Recall",
-        yaxis_title="Precision",
-        template=plotly_template(theme_mode),
-        height=380,
-    )
-    return fig
-
-
-def confusion_matrix_chart(
-    y_true: np.ndarray,
-    y_pred: np.ndarray,
-    theme_mode: str,
-    labels: tuple[str, str] = ("Approved", "Rejected"),
-) -> go.Figure:
-    matrix = confusion_matrix(y_true, y_pred)
-    fig = go.Figure(
-        go.Heatmap(
-            z=matrix,
-            x=[f"Predicted: {label}" for label in labels],
-            y=[f"Actual: {label}" for label in labels],
-            colorscale="Blues",
-            text=matrix,
-            texttemplate="%{text}",
-            showscale=False,
-        )
-    )
-    fig.update_layout(title="Confusion Matrix", template=plotly_template(theme_mode), height=380)
-    fig.update_yaxes(autorange="reversed")
-    return fig
-
-
-def calibration_curve_chart(
-    y_true: np.ndarray, y_proba: np.ndarray, theme_mode: str, n_bins: int = 10
-) -> go.Figure:
-    stats = bin_by_predicted_probability(np.asarray(y_true), np.asarray(y_proba), n_bins)
-    fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(
-            x=[0, 1], y=[0, 1], mode="lines", name="Perfect", line={"dash": "dash", "color": "gray"}
-        )
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=stats["mean_predicted_prob"],
-            y=stats["fraction_of_positives"],
-            mode="lines+markers",
-            name="Model",
-            marker={"size": 8},
-        )
-    )
-    fig.update_layout(
-        title="Calibration Curve (Reliability Diagram)",
-        xaxis_title="Mean predicted probability",
-        yaxis_title="Fraction of positives (observed)",
-        template=plotly_template(theme_mode),
-        height=380,
-    )
-    return fig
 
 
 def risk_coverage_chart(df: pd.DataFrame, theme_mode: str) -> go.Figure:
@@ -115,7 +26,8 @@ def risk_coverage_chart(df: pd.DataFrame, theme_mode: str) -> go.Figure:
         xaxis_title="Coverage",
         yaxis_title="Risk (error rate among retained)",
         template=plotly_template(theme_mode),
-        height=360,
+        height=260,
+        margin={"t": 40, "b": 40},
     )
     return fig
 
@@ -131,7 +43,8 @@ def coverage_accuracy_chart(df: pd.DataFrame, theme_mode: str) -> go.Figure:
         xaxis_title="Coverage",
         yaxis_title="Selective accuracy",
         template=plotly_template(theme_mode),
-        height=360,
+        height=260,
+        margin={"t": 40, "b": 40},
     )
     return fig
 
@@ -145,7 +58,8 @@ def histogram_chart(
         xaxis_title=x_title,
         yaxis_title="Count",
         template=plotly_template(theme_mode),
-        height=340,
+        height=260,
+        margin={"t": 40, "b": 40},
     )
     return fig
 
@@ -171,7 +85,8 @@ def correctness_split_histogram(
         yaxis_title="Count",
         barmode="overlay",
         template=plotly_template(theme_mode),
-        height=340,
+        height=260,
+        margin={"t": 40, "b": 40},
     )
     return fig
 
@@ -214,7 +129,8 @@ def shap_waterfall_chart(
     fig.update_layout(
         title="SHAP Waterfall -- path from base value to P(Rejected)",
         template=plotly_template(theme_mode),
-        height=440,
+        height=320,
+        margin={"t": 40, "b": 20},
         showlegend=False,
     )
     return fig
@@ -243,7 +159,8 @@ def feature_contribution_bar_chart(
         title="Feature Contributions (toward approval)",
         xaxis_title="Contribution to approval",
         template=plotly_template(theme_mode),
-        height=max(320, 32 * len(names)),
+        height=max(240, 26 * len(names)),
+        margin={"t": 40, "b": 30},
     )
     return fig
 
@@ -265,7 +182,8 @@ def what_if_comparison_chart(
         yaxis_title="P(Approved)",
         yaxis_range=[0, 1],
         template=plotly_template(theme_mode),
-        height=340,
+        height=260,
+        margin={"t": 40, "b": 30},
     )
     return fig
 
@@ -280,7 +198,8 @@ def decision_distribution_chart(counts: dict[str, int], theme_mode: str) -> go.F
     fig.update_layout(
         title="Decision Distribution",
         template=plotly_template(theme_mode),
-        height=340,
+        height=260,
+        margin={"t": 40, "b": 30},
         showlegend=False,
     )
     return fig
@@ -297,16 +216,3 @@ def shap_force_html(base_value: float, shap_values: np.ndarray, features: pd.Ser
 
     force = shap.force_plot(base_value, shap_values, features)
     return f"<head>{shap.getjs()}</head><body>{force.html()}</body>"
-
-
-def cv_score_distribution_chart(values: list[float], theme_mode: str) -> go.Figure:
-    fig = go.Figure(
-        go.Box(y=values, name="CV ROC-AUC", marker_color=BRAND_COLORS["primary"], boxmean="sd")
-    )
-    fig.update_layout(
-        title="Repeated Cross-Validation Score Distribution",
-        yaxis_title="ROC-AUC",
-        template=plotly_template(theme_mode),
-        height=380,
-    )
-    return fig

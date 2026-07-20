@@ -18,15 +18,10 @@ import streamlit as st
 from loan_ai.assistant.assistant import AIDecisionAssistant
 from loan_ai.assistant.business_rules import BusinessRulesEngine, default_bank_policies
 from loan_ai.utils.config import (
-    CalibrationConfig,
     DashboardConfig,
-    ModelTrainingConfig,
     UncertaintyConfig,
     XAIConfig,
-    load_calibration_config,
     load_dashboard_config,
-    load_human_ai_config,
-    load_model_training_config,
     load_uncertainty_config,
     load_xai_config,
 )
@@ -41,22 +36,6 @@ _DASHBOARD_CONFIG_PATH = _PROJECT_ROOT / "configs" / "dashboard_config.yaml"
 @st.cache_resource(show_spinner="Loading dashboard configuration...")
 def get_dashboard_config() -> DashboardConfig:
     return load_dashboard_config(_DASHBOARD_CONFIG_PATH)
-
-
-@st.cache_resource(show_spinner="Loading model training configuration...")
-def get_model_training_config() -> ModelTrainingConfig:
-    config = get_dashboard_config()
-    return load_model_training_config(
-        config.resolve(config.model_training_config_path), project_root=config.project_root
-    )
-
-
-@st.cache_resource(show_spinner="Loading calibration configuration...")
-def get_calibration_config() -> CalibrationConfig:
-    config = get_dashboard_config()
-    return load_calibration_config(
-        config.resolve(config.calibration_config_path), project_root=config.project_root
-    )
 
 
 @st.cache_resource(show_spinner="Loading uncertainty configuration...")
@@ -82,15 +61,6 @@ def get_xai_config() -> XAIConfig:
     assistant_config = get_assistant_config()
     return load_xai_config(
         assistant_config.resolve(assistant_config.xai_config_path),
-        project_root=assistant_config.project_root,
-    )
-
-
-@st.cache_resource(show_spinner="Loading Human-AI Collaboration configuration...")
-def get_human_ai_config():
-    assistant_config = get_assistant_config()
-    return load_human_ai_config(
-        assistant_config.resolve(assistant_config.human_ai_config_path),
         project_root=assistant_config.project_root,
     )
 
@@ -126,37 +96,6 @@ def load_csv_report(path_str: str) -> pd.DataFrame:
     return pd.read_csv(Path(path_str))
 
 
-@st.cache_data(show_spinner="Reconstructing the test-set applicants...")
-def get_raw_test_data() -> pd.DataFrame:
-    """The raw (human-readable) test-set applicants, reconstructed deterministically.
-
-    See ``loan_ai.xai.report.load_test_data`` -- re-runs Module 1's
-    load -> clean -> split (never re-fits) to recover raw fields the
-    processed CSVs no longer carry.
-    """
-    from loan_ai.xai.report import load_test_data
-
-    xai_config = get_xai_config()
-    _, raw_test_df = load_test_data(xai_config)
-    return raw_test_df
-
-
-@st.cache_data(show_spinner=False)
-def get_routing_results() -> pd.DataFrame:
-    """Module 5's per-test-sample routing audit table, row-aligned with ``get_raw_test_data``."""
-    human_ai_config = get_human_ai_config()
-    path = human_ai_config.resolve(human_ai_config.reports.routing_results_path)
-    return load_csv_report(str(path))
-
-
-@st.cache_data(show_spinner=False)
-def get_decision_summary() -> dict[str, Any]:
-    """Module 5's headline routing numbers (automation rate, human review rate, global ECE)."""
-    human_ai_config = get_human_ai_config()
-    path = human_ai_config.resolve(human_ai_config.reports.decision_summary_path)
-    return load_json_report(str(path))
-
-
 @st.cache_data(show_spinner=False)
 def get_uncertainty_scores() -> pd.DataFrame:
     """Module 4's per-test-sample uncertainty profile (also the final model's raw predictions)."""
@@ -178,19 +117,6 @@ def _cached_explain_applicant(
     _explainer: LoanExplainer, raw_applicant: dict[str, Any]
 ) -> LocalExplanation:
     return explain_local(_explainer, raw_applicant, top_k=8)
-
-
-@st.cache_data(show_spinner=False)
-def get_test_set_trust_scores() -> pd.Series:
-    """Trust score per test-set sample, computed from Module 4's already-saved measures.
-
-    Avoids re-running SHAP/uncertainty over all 641 test rows just to get a
-    population-level trust summary -- reuses the same formula as
-    ``LoanExplainer._compute_trust_score`` directly on already-persisted columns.
-    """
-    scores = get_uncertainty_scores()
-    trust = (scores["margin_confidence"] + (1 - scores["uncertainty_score"])) / 2
-    return trust
 
 
 def get_counterfactual(raw_applicant: dict[str, Any]):

@@ -1,7 +1,10 @@
 """Page 3: Decision Explanation -- why the active applicant got this decision.
 
 Every visualization here reuses Module 6's already-computed SHAP values and
-counterfactual search -- nothing is recomputed with different logic.
+counterfactual search -- nothing is recomputed with different logic. Laid
+out densely (small charts, side by side, long text behind expanders) so the
+page needs minimal scrolling, in the spirit of a BI dashboard rather than a
+report.
 """
 
 from __future__ import annotations
@@ -36,45 +39,46 @@ def render() -> None:
     local = utils.explain_applicant(raw_applicant)
     counterfactual = utils.get_counterfactual(raw_applicant)
 
-    section_title("Natural Language Explanation")
-    st.markdown(generate_local_explanation_text(local, counterfactual))
+    with st.expander("Read explanation in plain language", expanded=False):
+        st.markdown(generate_local_explanation_text(local, counterfactual))
 
-    section_title("SHAP Waterfall")
+    section_title("SHAP Explanation")
     display_names = local.contributions["display_name"].tolist()
     shap_values = -local.contributions[
         "contribution_to_approval"
     ].to_numpy()  # back to Rejected-class SHAP
-    st.plotly_chart(
-        shap_waterfall_chart(
-            local.base_value_reject, shap_values, display_names, top_n=8, theme_mode=theme_mode
-        ),
-        use_container_width=True,
-    )
-
-    section_title("Force Plot")
-    html = shap_force_html(
-        local.base_value_reject, local.shap_values_reject, local.X_processed.iloc[0]
-    )
-    components.html(html, height=140, scrolling=True)
-
-    section_title("Feature Contributions")
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown("**Positive (helped approval)**")
-        for feature in local.top_positive_features:
-            st.markdown(f"- {feature.display_name}: `+{feature.contribution_to_approval:.4f}`")
+        st.plotly_chart(
+            shap_waterfall_chart(
+                local.base_value_reject, shap_values, display_names, top_n=8, theme_mode=theme_mode
+            ),
+            use_container_width=True,
+        )
     with col2:
-        st.markdown("**Negative (hurt approval)**")
-        for feature in local.top_negative_features:
-            st.markdown(f"- {feature.display_name}: `{feature.contribution_to_approval:.4f}`")
-    st.plotly_chart(
-        feature_contribution_bar_chart(
-            [f.__dict__ for f in local.top_positive_features],
-            [f.__dict__ for f in local.top_negative_features],
-            theme_mode,
-        ),
-        use_container_width=True,
-    )
+        html = shap_force_html(
+            local.base_value_reject, local.shap_values_reject, local.X_processed.iloc[0]
+        )
+        components.html(html, height=110, scrolling=True)
+        st.plotly_chart(
+            feature_contribution_bar_chart(
+                [f.__dict__ for f in local.top_positive_features],
+                [f.__dict__ for f in local.top_negative_features],
+                theme_mode,
+            ),
+            use_container_width=True,
+        )
+
+    with st.expander("See exact contribution values", expanded=False):
+        col1, col2 = st.columns(2)
+        with col1:
+            st.markdown("**Positive (helped approval)**")
+            for feature in local.top_positive_features:
+                st.markdown(f"- {feature.display_name}: `+{feature.contribution_to_approval:.4f}`")
+        with col2:
+            st.markdown("**Negative (hurt approval)**")
+            for feature in local.top_negative_features:
+                st.markdown(f"- {feature.display_name}: `{feature.contribution_to_approval:.4f}`")
 
     section_title("Counterfactual Explanation")
     _render_counterfactual(counterfactual)
@@ -83,21 +87,24 @@ def render() -> None:
     overrides = what_if_form(raw_applicant)
     if overrides:
         result = utils.run_what_if(raw_applicant, overrides)
-        st.plotly_chart(
-            what_if_comparison_chart(
-                result.baseline.proba_approve, result.modified.proba_approve, theme_mode
-            ),
-            use_container_width=True,
-        )
-        st.metric(
-            "P(Approved) change",
-            f"{result.modified.proba_approve:.1%}",
-            delta=f"{result.proba_approve_delta:+.1%}",
-        )
-        st.caption(
-            f"Trust score change: {result.trust_score_delta:+.2f} | "
-            f"Uncertainty change: {result.uncertainty_score_delta:+.2f}"
-        )
+        col1, col2 = st.columns([2, 1])
+        with col1:
+            st.plotly_chart(
+                what_if_comparison_chart(
+                    result.baseline.proba_approve, result.modified.proba_approve, theme_mode
+                ),
+                use_container_width=True,
+            )
+        with col2:
+            st.metric(
+                "P(Approved) change",
+                f"{result.modified.proba_approve:.1%}",
+                delta=f"{result.proba_approve_delta:+.1%}",
+            )
+            st.caption(
+                f"Trust score change: {result.trust_score_delta:+.2f}  \n"
+                f"Uncertainty change: {result.uncertainty_score_delta:+.2f}"
+            )
 
 
 def _render_counterfactual(counterfactual) -> None:
@@ -116,7 +123,7 @@ def _render_counterfactual(counterfactual) -> None:
             f"({best.relative_change:+.0%}) -> P(Approved) = {best.resulting_proba_approve:.1%}",
             icon=":material/flag:",
         )
-    with st.expander("All single-feature options"):
+    with st.expander("All single-feature options", expanded=False):
         for option in counterfactual.single_feature_options:
             status = "achieved" if option.achieved else "not achievable"
             st.markdown(
