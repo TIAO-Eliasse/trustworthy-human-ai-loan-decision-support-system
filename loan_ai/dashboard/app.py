@@ -28,7 +28,7 @@ def main() -> None:
     dashboard_config = get_dashboard_config()
     st.set_page_config(
         page_title=dashboard_config.app_title,
-        page_icon="🏦",
+        page_icon=":material/account_balance:",
         layout="wide",
         initial_sidebar_state="expanded",
     )

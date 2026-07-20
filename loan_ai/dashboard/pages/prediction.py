@@ -25,7 +25,10 @@ def render() -> None:
 
     if raw_applicant is None:
         if state.get_active_applicant() is not None:
-            st.info("Showing the most recent prediction for this session below.", icon="ℹ️")
+            st.info(
+                "Showing the most recent prediction for this session below.",
+                icon=":material/info:",
+            )
             _render_result(state.get_active_applicant())
         return
 
@@ -106,5 +109,5 @@ def _render_result(raw_applicant: dict) -> None:
     st.success(
         "Continue to **Decision Explanation** or **Uncertainty Analysis** to see why, "
         "or ask the **AI Assistant** about this applicant.",
-        icon="➡️",
+        icon=":material/arrow_forward:",
     )

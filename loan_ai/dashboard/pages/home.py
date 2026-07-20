@@ -110,5 +110,5 @@ def render() -> None:
         "This dashboard is a presentation layer only: every number shown comes from "
         "Modules 1-7's already-validated pipelines. No prediction, calibration, or "
         "routing logic is re-implemented here.",
-        icon="ℹ️",
+        icon=":material/info:",
     )

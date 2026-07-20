@@ -63,18 +63,18 @@ def info_card(title: str, body_html: str) -> None:
 def policy_status_card(all_passed: bool, blocking_failures: list[str]) -> None:
     if all_passed:
         info_card(
-            "Bank policy status", '<span style="color:#1e8e5a;">✔ All policies satisfied</span>'
+            "Bank policy status", '<span style="color:#1e8e5a;">All policies satisfied</span>'
         )
     elif blocking_failures:
         failures = ", ".join(blocking_failures)
         info_card(
             "Bank policy status",
-            f'<span style="color:#c0392b;">✘ Blocking failure(s): {failures}</span>',
+            f'<span style="color:#c0392b;">Blocking failure(s): {failures}</span>',
         )
     else:
         info_card(
             "Bank policy status",
-            '<span style="color:#c98a1d;">⚠ Non-blocking policy warning(s)</span>',
+            '<span style="color:#c98a1d;">Non-blocking policy warning(s)</span>',
         )
 
 

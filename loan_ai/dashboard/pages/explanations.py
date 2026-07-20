@@ -27,7 +27,8 @@ def render() -> None:
     raw_applicant = state.get_active_applicant()
     if raw_applicant is None:
         st.warning(
-            "Select or predict an applicant first, on the **Loan Prediction** page.", icon="⚠️"
+            "Select or predict an applicant first, on the **Loan Prediction** page.",
+            icon=":material/warning:",
         )
         return
 
@@ -113,11 +114,11 @@ def _render_counterfactual(counterfactual) -> None:
             f"**Minimal change**: {best.directions[0]} **{best.display_names[0]}** from "
             f"{best.original_values[0]:,.0f} to {best.suggested_values[0]:,.0f} "
             f"({best.relative_change:+.0%}) -> P(Approved) = {best.resulting_proba_approve:.1%}",
-            icon="🎯",
+            icon=":material/flag:",
         )
     with st.expander("All single-feature options"):
         for option in counterfactual.single_feature_options:
-            status = "✔ achieved" if option.achieved else "✘ not achievable"
+            status = "achieved" if option.achieved else "not achievable"
             st.markdown(
                 f"- {option.directions[0]} **{option.display_names[0]}** by "
                 f"{option.relative_change:+.0%} -> "

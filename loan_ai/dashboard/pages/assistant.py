@@ -33,7 +33,8 @@ def render() -> None:
     raw_applicant = state.get_active_applicant()
     if raw_applicant is None:
         st.warning(
-            "Select or predict an applicant first, on the **Loan Prediction** page.", icon="⚠️"
+            "Select or predict an applicant first, on the **Loan Prediction** page.",
+            icon=":material/warning:",
         )
         return
 

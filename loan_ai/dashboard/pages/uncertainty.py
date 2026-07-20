@@ -36,7 +36,7 @@ def render() -> None:
     else:
         st.info(
             "Select or predict an applicant on **Loan Prediction** to see applicant-level gauges.",
-            icon="ℹ️",
+            icon=":material/info:",
         )
 
     st.divider()

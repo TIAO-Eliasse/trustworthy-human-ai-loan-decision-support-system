@@ -23,18 +23,45 @@ from loan_ai.dashboard.pages import (
 def build_navigation() -> st.navigation:
     """Construct the sidebar navigation with all 9 pages, grouped logically."""
     pages = [
-        st.Page(home.render, title="Home", icon="🏠", url_path="home", default=True),
-        st.Page(prediction.render, title="Loan Prediction", icon="📝", url_path="prediction"),
         st.Page(
-            explanations.render, title="Decision Explanation", icon="🔍", url_path="explanation"
+            home.render, title="Home", icon=":material/home:", url_path="home", default=True
         ),
         st.Page(
-            uncertainty.render, title="Uncertainty Analysis", icon="📊", url_path="uncertainty"
+            prediction.render,
+            title="Loan Prediction",
+            icon=":material/request_quote:",
+            url_path="prediction",
         ),
-        st.Page(human_review.render, title="Human Review", icon="🧑‍⚖️", url_path="human-review"),
-        st.Page(assistant.render, title="AI Assistant", icon="💬", url_path="assistant"),
-        st.Page(performance.render, title="Model Performance", icon="📈", url_path="performance"),
-        st.Page(admin.render, title="Administration", icon="⚙️", url_path="admin"),
-        st.Page(about.render, title="About", icon="ℹ️", url_path="about"),
+        st.Page(
+            explanations.render,
+            title="Decision Explanation",
+            icon=":material/search_insights:",
+            url_path="explanation",
+        ),
+        st.Page(
+            uncertainty.render,
+            title="Uncertainty Analysis",
+            icon=":material/analytics:",
+            url_path="uncertainty",
+        ),
+        st.Page(
+            human_review.render,
+            title="Human Review",
+            icon=":material/gavel:",
+            url_path="human-review",
+        ),
+        st.Page(
+            assistant.render, title="AI Assistant", icon=":material/forum:", url_path="assistant"
+        ),
+        st.Page(
+            performance.render,
+            title="Model Performance",
+            icon=":material/monitoring:",
+            url_path="performance",
+        ),
+        st.Page(
+            admin.render, title="Administration", icon=":material/settings:", url_path="admin"
+        ),
+        st.Page(about.render, title="About", icon=":material/info:", url_path="about"),
     ]
     return st.navigation(pages)
