@@ -9,17 +9,17 @@ Human-AI Collaboration, and an Interactive Dashboard.
 
 ## Project Status
 
-| Module | Status |
-|---|---|
-| 1. Data Engineering | Done |
-| 2. Model Development (Random Forest) | Done |
-| 3. Probability Calibration | Done |
-| 4. Uncertainty Estimation | Done |
-| 5. Human-AI Collaboration | Done |
+| Module | 
+|---|
+| 1. Data Engineering 
+| 2. Model Development (Random Forest)| 
+| 3. Probability Calibration | 
+| 4. Uncertainty Estimation | 
+| 5. Human-AI Collaboration | 
 | 6. Explainable AI | Done |
-| 7. AI Decision Assistant | Done |
-| 8. Interactive Dashboard | Done |
-| 9. Responsible AI (fairness/bias audit) | Next |
+| 7. AI Decision Assistant | 
+| 8. Interactive Dashboard | 
+| 9. Responsible AI (fairness/bias audit) | 
 
 > **Official model decision (2026-07-20)**: Module 5 onward builds on the **Stage B
 > no-`cibil_score` model** (16 features, extended domain ratios) —
