@@ -111,6 +111,19 @@ def _css(theme_mode: str) -> str:
     background-color: #FFFFFF;
     border-radius: 8px;
 }}
+/* The sidebar keeps Streamlit's own native (always-light) background
+   regardless of our dark/light toggle -- it is not part of .stApp's
+   background override above. The broad text-color rule still applies
+   inside it, though, so in dark mode it was forcing near-white text onto
+   that still-light background (invisible). Pin the sidebar's text back to
+   a fixed dark color, independent of theme_mode. */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] li,
+[data-testid="stSidebar"] label {{
+    color: #0F172A !important;
+}}
 h1, h2, h3, h4 {{
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
         Arial, sans-serif;
