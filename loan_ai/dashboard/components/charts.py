@@ -14,7 +14,37 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from loan_ai.dashboard.theme import BRAND_COLORS, plotly_template
-from loan_ai.uncertainty.plots import bin_by_value
+
+
+def _bin_by_value(value: np.ndarray, correct: np.ndarray, n_bins: int) -> pd.DataFrame:
+    """Equal-width binning of a continuous value against accuracy.
+
+    A deliberate, self-contained copy of
+    ``loan_ai.uncertainty.plots.bin_by_value`` (pure numpy/pandas, no
+    business logic) -- kept local rather than imported so this "pure
+    plotting" component never pulls in Module 4's heavier import chain
+    (``plotly.subplots``, ``loan_ai.calibration.utils``, ...) into the
+    deployed dashboard.
+    """
+    value = np.asarray(value, dtype=float)
+    correct = np.asarray(correct, dtype=float)
+    edges = np.linspace(value.min(), value.max(), n_bins + 1)
+    bin_idx = np.clip(np.digitize(value, edges[1:-1], right=True), 0, n_bins - 1)
+
+    rows = []
+    for b in range(n_bins):
+        mask = bin_idx == b
+        if not mask.any():
+            continue
+        rows.append(
+            {
+                "bin_center": (edges[b] + edges[b + 1]) / 2,
+                "count": int(mask.sum()),
+                "mean_value": float(value[mask].mean()),
+                "accuracy": float(correct[mask].mean()),
+            }
+        )
+    return pd.DataFrame(rows)
 
 
 def probability_vs_accuracy_chart(
@@ -25,10 +55,8 @@ def probability_vs_accuracy_chart(
     n_bins: int = 10,
 ) -> go.Figure:
     """Binned raw P(Rejected) vs. accuracy -- unfolded, unlike a confidence chart,
-    so asymmetric difficulty around the decision boundary is visible. Reuses
-    Module 4's own binning (``loan_ai.uncertainty.plots.bin_by_value``), never
-    recomputed with different logic."""
-    stats = bin_by_value(np.asarray(y_proba_positive), np.asarray(correct), n_bins)
+    so asymmetric difficulty around the decision boundary is visible."""
+    stats = _bin_by_value(np.asarray(y_proba_positive), np.asarray(correct), n_bins)
     fig = go.Figure(
         go.Scatter(
             x=stats["mean_value"],
