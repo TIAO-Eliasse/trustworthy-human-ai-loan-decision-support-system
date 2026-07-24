@@ -38,5 +38,31 @@
     "ece": 0.04543421736869481,
     "mce": 0.3208333333333333,
     "nll": 402.88642805558106
+  },
+  "optimal_threshold_info": {
+    "optimal_threshold": 0.18666666666666668,
+    "optimal_total_cost": 335.0,
+    "naive_threshold": 0.5,
+    "naive_total_cost": 981.0,
+    "cost_false_approval": 5.0,
+    "cost_false_rejection": 1.0
+  },
+  "optimal_threshold_test_metrics": {
+    "accuracy": 0.47737909516380655,
+    "precision": 0.418848167539267,
+    "recall": 0.9917355371900827,
+    "specificity": 0.16541353383458646,
+    "f1_score": 0.588957055214724,
+    "balanced_accuracy": 0.5785745355123346,
+    "roc_auc": 0.6015607199817726,
+    "pr_auc": 0.4587836934756416,
+    "mcc": 0.24738546628380417,
+    "log_loss": 0.6285279688854619,
+    "brier_score": 0.2248937250823366
+  },
+  "uncertain_probability_band": {
+    "lower": 0.19372549019607843,
+    "upper": 0.6873333333333334,
+    "min_acceptable_accuracy": 0.6
   }
 }

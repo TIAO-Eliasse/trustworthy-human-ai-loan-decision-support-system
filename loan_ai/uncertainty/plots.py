@@ -23,7 +23,7 @@ from loan_ai.utils.plotting import PLOTLY_TEMPLATE, save_figure
 logger = get_logger(__name__)
 
 
-def _bin_by_value(value: np.ndarray, correct: np.ndarray, n_bins: int) -> pd.DataFrame:
+def bin_by_value(value: np.ndarray, correct: np.ndarray, n_bins: int) -> pd.DataFrame:
     """Bin samples by an arbitrary continuous value and compute accuracy per bin."""
     value = np.asarray(value, dtype=float)
     correct = np.asarray(correct, dtype=float)
@@ -143,7 +143,7 @@ def plot_confidence_vs_accuracy(
     confidence: np.ndarray, correct: np.ndarray, output_dir: Path, n_bins: int = 10
 ) -> Path:
     """Binned confidence vs. empirical accuracy — expect an increasing trend."""
-    stats = _bin_by_value(confidence, correct, n_bins)
+    stats = bin_by_value(confidence, correct, n_bins)
     fig = go.Figure(
         go.Scatter(
             x=stats["mean_value"],
@@ -161,6 +161,39 @@ def plot_confidence_vs_accuracy(
     return save_figure(fig, output_dir, "confidence_vs_accuracy")
 
 
+def plot_probability_vs_accuracy(
+    y_proba_positive: np.ndarray, correct: np.ndarray, output_dir: Path, n_bins: int = 10
+) -> Path:
+    """Binned RAW predicted probability vs. empirical accuracy.
+
+    Unlike :func:`plot_confidence_vs_accuracy` (which folds ``P`` around
+    0.5, so ``P=0.2`` and ``P=0.8`` are treated as equally "confident"),
+    this keeps the probability axis unfolded -- revealing whether the
+    model's difficulty is symmetric around the decision boundary or
+    concentrated on one side of it. ``correct`` should be computed against
+    the cost-minimizing threshold (see
+    ``loan_ai.uncertainty.thresholds.find_optimal_threshold``), not the
+    naive 0.5 default.
+    """
+    stats = bin_by_value(y_proba_positive, correct, n_bins)
+    fig = go.Figure(
+        go.Scatter(
+            x=stats["mean_value"],
+            y=stats["accuracy"],
+            mode="lines+markers",
+            marker={"size": 8 + 12 * stats["count"] / stats["count"].max()},
+            line={"color": "#9467bd"},
+        )
+    )
+    fig.update_layout(
+        title="Predicted Probability vs. Accuracy",
+        xaxis_title="Mean predicted P(Rejected) (bin)",
+        yaxis_title="Accuracy (bin)",
+        template=PLOTLY_TEMPLATE,
+    )
+    return save_figure(fig, output_dir, "probability_vs_accuracy")
+
+
 def plot_uncertainty_vs_accuracy(
     uncertainty_score: np.ndarray, correct: np.ndarray, output_dir: Path, n_bins: int = 10
 ) -> Path:
@@ -169,7 +202,7 @@ def plot_uncertainty_vs_accuracy(
     Validates that the uncertainty measure is actually informative: higher
     uncertainty should coincide with lower accuracy.
     """
-    stats = _bin_by_value(uncertainty_score, correct, n_bins)
+    stats = bin_by_value(uncertainty_score, correct, n_bins)
     fig = go.Figure(
         go.Scatter(
             x=stats["mean_value"],
@@ -302,8 +335,17 @@ def generate_all_uncertainty_figures(
     selective_table: pd.DataFrame,
     output_dir: Path,
     n_bins: int = 10,
+    correct_at_optimal_threshold: np.ndarray | None = None,
 ) -> list[Path]:
-    """Generate and save all 11 Module 4 uncertainty figures.
+    """Generate and save all Module 4 uncertainty figures (11, or 12 if
+    ``correct_at_optimal_threshold`` is given).
+
+    Args:
+        correct_at_optimal_threshold: Correctness computed against the
+            cost-minimizing threshold (see
+            ``loan_ai.uncertainty.thresholds.find_optimal_threshold``)
+            rather than the naive 0.5 default. When provided, also
+            generates :func:`plot_probability_vs_accuracy`.
 
     Returns:
         List of paths to the saved (HTML) figure files.
@@ -321,5 +363,11 @@ def generate_all_uncertainty_figures(
         plot_selective_prediction_curve(selective_table, output_dir),
         plot_confidence_calibration(y_true, y_proba_positive, output_dir, n_bins),
     ]
+    if correct_at_optimal_threshold is not None:
+        paths.append(
+            plot_probability_vs_accuracy(
+                y_proba_positive, correct_at_optimal_threshold, output_dir, n_bins
+            )
+        )
     logger.info("Generated %d Module 4 uncertainty figures.", len(paths))
     return paths

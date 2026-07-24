@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from loan_ai.uncertainty.thresholds import (
@@ -10,6 +11,8 @@ from loan_ai.uncertainty.thresholds import (
     assign_confidence_tier,
     compute_confidence_tier_edges,
     discover_decision_thresholds,
+    find_optimal_threshold,
+    find_uncertain_probability_band,
     route_decision,
 )
 
@@ -72,3 +75,57 @@ def test_route_decision_assigns_all_three_routes() -> None:
     assert routes[0] == SENIOR_EXPERT_REVIEW
     assert routes[1] == HUMAN_REVIEW
     assert routes[2] == AUTOMATIC_DECISION
+
+
+def test_find_optimal_threshold_prefers_low_threshold_when_false_approval_is_expensive() -> None:
+    # 4 applicants who should be Rejected (y=1) sit at p=0.3 -- just under 0.5.
+    # A naive 0.5 threshold approves them (false approval); with false approval
+    # costing 5x a false rejection, the optimal threshold should drop below 0.3
+    # to correctly reject them instead.
+    y_true = np.array([1, 1, 1, 1, 0, 0, 0, 0])
+    y_proba = np.array([0.3, 0.3, 0.3, 0.3, 0.1, 0.1, 0.1, 0.1])
+
+    result = find_optimal_threshold(
+        y_true, y_proba, cost_false_approval=5.0, cost_false_rejection=1.0
+    )
+
+    assert result["optimal_threshold"] <= 0.3
+    assert result["optimal_total_cost"] < result["naive_total_cost"]
+    assert result["naive_threshold"] == 0.5
+
+
+def test_find_optimal_threshold_matches_naive_when_costs_are_symmetric() -> None:
+    rng = np.random.RandomState(0)
+    y_proba = rng.uniform(0, 1, size=500)
+    y_true = (rng.uniform(0, 1, size=500) < y_proba).astype(int)
+
+    result = find_optimal_threshold(
+        y_true, y_proba, cost_false_approval=1.0, cost_false_rejection=1.0
+    )
+
+    # With symmetric costs, minimizing cost is equivalent to minimizing error
+    # rate -- the optimal threshold should not do worse than the naive one.
+    assert result["optimal_total_cost"] <= result["naive_total_cost"]
+
+
+def test_find_uncertain_probability_band_flags_low_accuracy_bins() -> None:
+    stats = pd.DataFrame(
+        {
+            "mean_value": [0.1, 0.3, 0.5, 0.7, 0.9],
+            "accuracy": [0.95, 0.60, 0.55, 0.62, 0.97],
+        }
+    )
+
+    band = find_uncertain_probability_band(stats, min_acceptable_accuracy=0.8)
+
+    assert band["lower"] == pytest.approx(0.3)
+    assert band["upper"] == pytest.approx(0.7)
+
+
+def test_find_uncertain_probability_band_returns_none_when_all_bins_acceptable() -> None:
+    stats = pd.DataFrame({"mean_value": [0.1, 0.5, 0.9], "accuracy": [0.9, 0.95, 0.99]})
+
+    band = find_uncertain_probability_band(stats, min_acceptable_accuracy=0.8)
+
+    assert band["lower"] is None
+    assert band["upper"] is None

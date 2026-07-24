@@ -443,6 +443,11 @@ class ThresholdPolicyConfig(BaseModel):
 
     auto_risk_factor: float = Field(gt=0, default=0.5)
     human_risk_factor: float = Field(gt=0, default=1.0)
+    # Must match loan_ai.human_ai's CostModelConfig (configs/human_ai_*.yaml) --
+    # used to derive a cost-minimizing classification threshold instead of the
+    # arbitrary 0.5 default (see loan_ai.uncertainty.thresholds.find_optimal_threshold).
+    cost_false_approval: float = Field(gt=0, default=5.0)
+    cost_false_rejection: float = Field(gt=0, default=1.0)
 
 
 class UncertaintyReportsConfig(BaseModel):

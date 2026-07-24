@@ -104,6 +104,17 @@ def get_uncertainty_scores() -> pd.DataFrame:
     return load_csv_report(str(path))
 
 
+@st.cache_data(show_spinner=False)
+def get_uncertainty_thresholds() -> dict[str, Any]:
+    """Module 4's data-driven thresholds report, incl. the cost-optimal decision
+    threshold and the uncertain-probability-band (see
+    ``loan_ai.uncertainty.thresholds.find_optimal_threshold`` /
+    ``find_uncertain_probability_band``)."""
+    uncertainty_config = get_uncertainty_config()
+    path = uncertainty_config.resolve(uncertainty_config.reports.thresholds_path)
+    return load_json_report(str(path))
+
+
 def explain_applicant(raw_applicant: dict[str, Any]) -> LocalExplanation:
     """Full local explanation for one applicant -- the single computation every
     Explanation/Uncertainty/Assistant page builds on, computed at most once

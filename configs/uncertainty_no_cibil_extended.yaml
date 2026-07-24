@@ -20,6 +20,9 @@ uncertainty:
 thresholds:
   auto_risk_factor: 0.5
   human_risk_factor: 1.0
+  # Must match configs/human_ai_no_cibil_extended.yaml's cost_model values.
+  cost_false_approval: 5.0
+  cost_false_rejection: 1.0
 
 reports:
   figures_dir: "reports/figures/uncertainty_no_cibil_extended"

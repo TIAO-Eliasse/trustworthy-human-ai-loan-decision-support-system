@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+import pandas as pd
 
 from loan_ai.utils.logging import get_logger
 
@@ -153,6 +154,108 @@ def discover_decision_thresholds(
         "auto_risk_factor": auto_risk_factor,
         "human_risk_factor": human_risk_factor,
         "justification": justification,
+    }
+
+
+def find_optimal_threshold(
+    y_true: np.ndarray,
+    y_proba_positive: np.ndarray,
+    cost_false_approval: float,
+    cost_false_rejection: float,
+) -> dict[str, Any]:
+    """Cost-minimizing classification threshold on ``P(Rejected)``.
+
+    Replaces the arbitrary 0.5 midpoint with the threshold that actually
+    minimizes total cost, given that a false approval and a false rejection
+    do not cost the same (``loan_ai.human_ai.cost_model`` already prices this
+    asymmetry for routing; this makes the same asymmetry explicit for the
+    plain approve/reject classification threshold used to compute
+    accuracy/precision/recall throughout this module).
+
+    Every observed probability value on the *validation* set is scanned as a
+    candidate cutoff (predict Rejected if ``p >= threshold``), exactly like
+    :func:`discover_decision_thresholds` scans candidate confidence values,
+    so the search never fits the threshold to the data it is later reported
+    against.
+
+    Args:
+        y_true: Validation-set ground-truth labels (1 = should be Rejected).
+        y_proba_positive: Validation-set ``P(y=1)`` (probability of Rejected).
+        cost_false_approval: Cost of approving an application that should
+            have been rejected.
+        cost_false_rejection: Cost of rejecting an application that should
+            have been approved.
+
+    Returns:
+        Dict with ``optimal_threshold``, ``optimal_total_cost``,
+        ``naive_threshold`` (0.5), ``naive_total_cost``, and the two cost
+        parameters used.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_proba_positive = np.asarray(y_proba_positive, dtype=float)
+    candidates = np.unique(y_proba_positive)
+
+    def _total_cost(threshold: float) -> float:
+        y_pred = (y_proba_positive >= threshold).astype(float)
+        false_approval = ((y_pred == 0) & (y_true == 1)).sum() * cost_false_approval
+        false_rejection = ((y_pred == 1) & (y_true == 0)).sum() * cost_false_rejection
+        return float(false_approval + false_rejection)
+
+    costs = np.array([_total_cost(c) for c in candidates])
+    best_index = int(np.argmin(costs))
+    optimal_threshold = float(candidates[best_index])
+    naive_total_cost = _total_cost(0.5)
+
+    logger.info(
+        "Optimal cost-minimizing threshold: %.4f (total cost %.2f vs. %.2f at naive 0.5)",
+        optimal_threshold,
+        costs[best_index],
+        naive_total_cost,
+    )
+
+    return {
+        "optimal_threshold": optimal_threshold,
+        "optimal_total_cost": float(costs[best_index]),
+        "naive_threshold": 0.5,
+        "naive_total_cost": naive_total_cost,
+        "cost_false_approval": cost_false_approval,
+        "cost_false_rejection": cost_false_rejection,
+    }
+
+
+def find_uncertain_probability_band(
+    bin_stats: pd.DataFrame, min_acceptable_accuracy: float
+) -> dict[str, Any]:
+    """The contiguous predicted-probability range where accuracy is unacceptable.
+
+    Unlike a confidence-based cutoff (symmetric around 0.5 by construction),
+    this is derived directly from binned ``P(Rejected)`` vs. accuracy (see
+    ``loan_ai.uncertainty.plots.plot_probability_vs_accuracy``), so it can be
+    asymmetric -- the model may be more reliable on one side of the decision
+    boundary than the other.
+
+    Args:
+        bin_stats: Output of ``loan_ai.uncertainty.plots.bin_by_value`` on
+            raw predicted probability (columns ``mean_value``, ``accuracy``).
+        min_acceptable_accuracy: The accuracy floor a bin must reach to be
+            considered safe for an automatic decision.
+
+    Returns:
+        Dict with ``lower``, ``upper`` (probability bounds of the
+        low-accuracy zone, or ``None`` if every bin is acceptable) and the
+        ``min_acceptable_accuracy`` threshold used.
+    """
+    below = bin_stats[bin_stats["accuracy"] < min_acceptable_accuracy]
+    if below.empty:
+        return {
+            "lower": None,
+            "upper": None,
+            "min_acceptable_accuracy": min_acceptable_accuracy,
+        }
+    return {
+        "lower": float(below["mean_value"].min()),
+        "upper": float(below["mean_value"].max()),
+        "min_acceptable_accuracy": min_acceptable_accuracy,
     }
 
 

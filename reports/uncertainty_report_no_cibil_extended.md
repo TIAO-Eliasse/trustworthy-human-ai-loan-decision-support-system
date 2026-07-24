@@ -29,6 +29,16 @@ Overall validation error rate: 0.4000. Automatic AI Decision requires risk <= 0.
 
 - Area Under the Risk-Coverage Curve (AURC): 0.2785 (lower is better)
 
+## Cost-minimizing classification threshold (data-driven, derived from validation)
+
+- Naive threshold (0.5): total validation cost 981.00
+- Optimal threshold (0.1867): total validation cost 335.00 (cost ratio: false approval=5.0, false rejection=1.0)
+- Test-set accuracy at the optimal threshold: 0.4774 (precision=0.4188, recall=0.9917, F1=0.5890)
+
+## Uncertain probability band (raw P(Rejected), not confidence)
+
+- Below acceptable accuracy (0.6000) for P(Rejected) in [0.1937, 0.6873] -- this range, not a symmetric confidence cutoff, is where a human should decide.
+
 ## Figures
 
-See `reports/figures/uncertainty/` for all 11 figures (interactive `.html` + static `.png`).
+See `reports/figures/uncertainty/` for all 12 figures (interactive `.html` + static `.png`).

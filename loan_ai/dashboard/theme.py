@@ -84,6 +84,32 @@ def _css(theme_mode: str) -> str:
 }}
 .stApp {{
     background-color: var(--lds-bg);
+    color: var(--lds-text);
+}}
+/* Streamlit's own text elements (markdown, captions, labels, metrics) don't
+   inherit our custom theme automatically -- they keep Streamlit's default
+   (light-theme) text color, which goes invisible against a dark .stApp
+   background. Force them to follow our toggle explicitly. */
+.stApp p,
+.stApp span,
+.stApp li,
+.stApp label,
+.stMarkdown,
+[data-testid="stMarkdownContainer"],
+[data-testid="stCaptionContainer"],
+[data-testid="stWidgetLabel"],
+[data-testid="stMetricValue"],
+[data-testid="stMetricLabel"] {{
+    color: var(--lds-text) !important;
+}}
+/* st.dataframe renders its cells via a canvas-based grid component that
+   reads Streamlit's static native theme (always light here), not this
+   injected CSS -- its text stays dark no matter what. Keep its container on
+   a light background always, so that always-dark text stays legible instead
+   of turning into dark-on-dark when the page around it goes dark. */
+[data-testid="stDataFrame"] {{
+    background-color: #FFFFFF;
+    border-radius: 8px;
 }}
 h1, h2, h3, h4 {{
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",

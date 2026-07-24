@@ -13,9 +13,10 @@ import pandas as pd
 
 from loan_ai.calibration.metrics import compute_calibration_metrics
 from loan_ai.calibration.utils import load_base_model
+from loan_ai.evaluation.metrics import compute_classification_metrics
 from loan_ai.uncertainty.confidence import compute_confidence, compute_margin_confidence
 from loan_ai.uncertainty.entropy import compute_predictive_entropy, max_entropy
-from loan_ai.uncertainty.plots import generate_all_uncertainty_figures
+from loan_ai.uncertainty.plots import bin_by_value, generate_all_uncertainty_figures
 from loan_ai.uncertainty.risk_analysis import compute_aurc, compute_risk_coverage_curve
 from loan_ai.uncertainty.selective_prediction import compute_selective_prediction_table
 from loan_ai.uncertainty.thresholds import (
@@ -23,6 +24,8 @@ from loan_ai.uncertainty.thresholds import (
     assign_confidence_tier,
     compute_confidence_tier_edges,
     discover_decision_thresholds,
+    find_optimal_threshold,
+    find_uncertain_probability_band,
     route_decision,
 )
 from loan_ai.uncertainty.variance import (
@@ -80,6 +83,9 @@ class UncertaintyArtifacts:
     aurc: float
     confidence_scores_df: pd.DataFrame
     uncertainty_scores_df: pd.DataFrame
+    optimal_threshold_info: dict[str, Any]
+    optimal_threshold_test_metrics: dict[str, float]
+    uncertain_probability_band: dict[str, Any]
 
 
 def load_uncertainty_data(config: UncertaintyConfig) -> UncertaintyData:
@@ -212,7 +218,7 @@ def run_uncertainty_pipeline(config: UncertaintyConfig) -> UncertaintyArtifacts:
     rf = extract_random_forest(model)
     data = load_uncertainty_data(config)
 
-    logger.info("Step 1/7: verifying calibration performance on the test set...")
+    logger.info("Step 1/9: verifying calibration performance on the test set...")
     y_test = data.y_test.to_numpy()
     test_proba = model.predict_proba(data.X_test)
     test_proba_positive = test_proba[:, 1] if np.ndim(test_proba) == 2 else test_proba
@@ -227,17 +233,17 @@ def run_uncertainty_pipeline(config: UncertaintyConfig) -> UncertaintyArtifacts:
         calibration_check["roc_auc"],
     )
 
-    logger.info("Step 2/7: computing uncertainty measures on validation and test...")
+    logger.info("Step 2/9: computing uncertainty measures on validation and test...")
     entropy_base = config.uncertainty.entropy_base
     val_profile = compute_uncertainty_profile(model, rf, data.X_val, data.y_val, entropy_base)
     test_profile = compute_uncertainty_profile(model, rf, data.X_test, data.y_test, entropy_base)
 
-    logger.info("Step 3/7: deriving confidence tier edges from validation...")
+    logger.info("Step 3/9: deriving confidence tier edges from validation...")
     tier_edges = compute_confidence_tier_edges(
         val_profile.confidence, config.uncertainty.n_confidence_tiers
     )
 
-    logger.info("Step 4/7: discovering data-driven decision-routing thresholds from validation...")
+    logger.info("Step 4/9: discovering data-driven decision-routing thresholds from validation...")
     thresholds = discover_decision_thresholds(
         val_profile.confidence,
         val_profile.correct,
@@ -245,7 +251,42 @@ def run_uncertainty_pipeline(config: UncertaintyConfig) -> UncertaintyArtifacts:
         config.thresholds.human_risk_factor,
     )
 
-    logger.info("Step 5/7: selective prediction analysis on the test set...")
+    logger.info(
+        "Step 5/9: finding the cost-minimizing classification threshold from validation..."
+    )
+    optimal_threshold_info = find_optimal_threshold(
+        val_profile.y_true,
+        val_profile.y_proba_positive,
+        config.thresholds.cost_false_approval,
+        config.thresholds.cost_false_rejection,
+    )
+    optimal_threshold = optimal_threshold_info["optimal_threshold"]
+    val_pred_optimal = (val_profile.y_proba_positive >= optimal_threshold).astype(int)
+    val_correct_optimal = (val_pred_optimal == val_profile.y_true).astype(int)
+    test_pred_optimal = (test_profile.y_proba_positive >= optimal_threshold).astype(int)
+    test_correct_optimal = (test_pred_optimal == test_profile.y_true).astype(int)
+    optimal_threshold_test_metrics = compute_classification_metrics(
+        test_profile.y_true, test_pred_optimal, test_profile.y_proba_positive
+    )
+    logger.info(
+        "Test-set accuracy at optimal threshold (%.4f): %.4f (vs. %.4f at naive 0.5)",
+        optimal_threshold,
+        optimal_threshold_test_metrics["accuracy"],
+        test_profile.correct.mean(),
+    )
+
+    logger.info(
+        "Step 6/9: locating the uncertain probability band from validation (raw probability, "
+        "not confidence)..."
+    )
+    val_probability_bin_stats = bin_by_value(
+        val_profile.y_proba_positive, val_correct_optimal, config.uncertainty.n_confidence_tiers * 2
+    )
+    uncertain_probability_band = find_uncertain_probability_band(
+        val_probability_bin_stats, min_acceptable_accuracy=1 - thresholds["overall_error_rate"]
+    )
+
+    logger.info("Step 7/9: selective prediction analysis on the test set...")
     n_thresholds = config.uncertainty.n_risk_coverage_thresholds
     risk_coverage_df = compute_risk_coverage_curve(
         test_profile.confidence, test_profile.correct, n_thresholds
@@ -256,7 +297,7 @@ def run_uncertainty_pipeline(config: UncertaintyConfig) -> UncertaintyArtifacts:
     aurc = compute_aurc(risk_coverage_df)
     logger.info("Area Under the Risk-Coverage Curve (test): %.4f", aurc)
 
-    logger.info("Step 6/7: generating uncertainty figures...")
+    logger.info("Step 8/9: generating uncertainty figures...")
     figures_dir = config.resolve(config.reports.figures_dir)
     generate_all_uncertainty_figures(
         y_true=y_test,
@@ -269,9 +310,10 @@ def run_uncertainty_pipeline(config: UncertaintyConfig) -> UncertaintyArtifacts:
         risk_coverage_df=risk_coverage_df,
         selective_table=selective_table,
         output_dir=figures_dir,
+        correct_at_optimal_threshold=test_correct_optimal,
     )
 
-    logger.info("Step 7/7: assembling output tables and persisting...")
+    logger.info("Step 9/9: assembling output tables and persisting...")
     test_tier = assign_confidence_tier(test_profile.confidence, tier_edges)
     test_route = route_decision(
         test_profile.confidence, thresholds["auto_threshold"], thresholds["human_threshold"]
@@ -287,9 +329,11 @@ def run_uncertainty_pipeline(config: UncertaintyConfig) -> UncertaintyArtifacts:
     uncertainty_scores_df = pd.DataFrame(
         {
             "predicted_class": test_profile.y_pred,
+            "predicted_class_optimal_threshold": test_pred_optimal,
             "predicted_proba_positive": test_profile.y_proba_positive,
             "true_label": test_profile.y_true,
             "correct": test_profile.correct,
+            "correct_optimal_threshold": test_correct_optimal,
             "confidence": test_profile.confidence,
             "margin_confidence": test_profile.margin_confidence,
             "entropy": test_profile.entropy,
@@ -311,6 +355,9 @@ def run_uncertainty_pipeline(config: UncertaintyConfig) -> UncertaintyArtifacts:
         risk_coverage_df=risk_coverage_df,
         selective_table=selective_table,
         aurc=aurc,
+        optimal_threshold_info=optimal_threshold_info,
+        optimal_threshold_test_metrics=optimal_threshold_test_metrics,
+        uncertain_probability_band=uncertain_probability_band,
         confidence_scores_df=confidence_scores_df,
         uncertainty_scores_df=uncertainty_scores_df,
     )
@@ -370,9 +417,36 @@ def generate_markdown_report(artifacts: UncertaintyArtifacts) -> str:
         "",
         f"- Area Under the Risk-Coverage Curve (AURC): {artifacts.aurc:.4f} (lower is better)",
         "",
+        "## Cost-minimizing classification threshold (data-driven, derived from validation)",
+        "",
+        f"- Naive threshold (0.5): total validation cost "
+        f"{artifacts.optimal_threshold_info['naive_total_cost']:.2f}",
+        f"- Optimal threshold ({artifacts.optimal_threshold_info['optimal_threshold']:.4f}): "
+        f"total validation cost {artifacts.optimal_threshold_info['optimal_total_cost']:.2f} "
+        f"(cost ratio: false approval="
+        f"{artifacts.optimal_threshold_info['cost_false_approval']:.1f}, false rejection="
+        f"{artifacts.optimal_threshold_info['cost_false_rejection']:.1f})",
+        f"- Test-set accuracy at the optimal threshold: "
+        f"{artifacts.optimal_threshold_test_metrics['accuracy']:.4f} "
+        f"(precision={artifacts.optimal_threshold_test_metrics['precision']:.4f}, "
+        f"recall={artifacts.optimal_threshold_test_metrics['recall']:.4f}, "
+        f"F1={artifacts.optimal_threshold_test_metrics['f1_score']:.4f})",
+        "",
+        "## Uncertain probability band (raw P(Rejected), not confidence)",
+        "",
+        (
+            f"- Below acceptable accuracy "
+            f"({artifacts.uncertain_probability_band['min_acceptable_accuracy']:.4f}) for "
+            f"P(Rejected) in [{artifacts.uncertain_probability_band['lower']:.4f}, "
+            f"{artifacts.uncertain_probability_band['upper']:.4f}] -- this range, not a "
+            f"symmetric confidence cutoff, is where a human should decide."
+            if artifacts.uncertain_probability_band["lower"] is not None
+            else "- Every probability bin meets the acceptable accuracy floor -- no band flagged."
+        ),
+        "",
         "## Figures",
         "",
-        "See `reports/figures/uncertainty/` for all 11 figures "
+        "See `reports/figures/uncertainty/` for all 12 figures "
         "(interactive `.html` + static `.png`).",
         "",
     ]
@@ -407,6 +481,9 @@ def persist_uncertainty_artifacts(
         "confidence_tier_labels": CONFIDENCE_TIER_LABELS,
         "aurc_test": artifacts.aurc,
         "calibration_check_test": artifacts.calibration_check,
+        "optimal_threshold_info": artifacts.optimal_threshold_info,
+        "optimal_threshold_test_metrics": artifacts.optimal_threshold_test_metrics,
+        "uncertain_probability_band": artifacts.uncertain_probability_band,
     }
     save_json(threshold_report, config.resolve(config.reports.thresholds_path))
 

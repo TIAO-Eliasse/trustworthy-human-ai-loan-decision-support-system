@@ -14,6 +14,50 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from loan_ai.dashboard.theme import BRAND_COLORS, plotly_template
+from loan_ai.uncertainty.plots import bin_by_value
+
+
+def probability_vs_accuracy_chart(
+    y_proba_positive: np.ndarray,
+    correct: np.ndarray,
+    theme_mode: str,
+    uncertain_band: tuple[float, float] | None = None,
+    n_bins: int = 10,
+) -> go.Figure:
+    """Binned raw P(Rejected) vs. accuracy -- unfolded, unlike a confidence chart,
+    so asymmetric difficulty around the decision boundary is visible. Reuses
+    Module 4's own binning (``loan_ai.uncertainty.plots.bin_by_value``), never
+    recomputed with different logic."""
+    stats = bin_by_value(np.asarray(y_proba_positive), np.asarray(correct), n_bins)
+    fig = go.Figure(
+        go.Scatter(
+            x=stats["mean_value"],
+            y=stats["accuracy"],
+            mode="lines+markers",
+            marker={"size": 8 + 12 * stats["count"] / stats["count"].max()},
+            line={"color": BRAND_COLORS["accent"]},
+        )
+    )
+    if uncertain_band is not None:
+        fig.add_vrect(
+            x0=uncertain_band[0],
+            x1=uncertain_band[1],
+            fillcolor=BRAND_COLORS["warning"],
+            opacity=0.15,
+            line_width=0,
+            annotation_text="Human zone",
+            annotation_position="top left",
+        )
+    fig.update_layout(
+        title="Predicted Probability vs. Accuracy",
+        xaxis_title="Mean predicted P(Rejected) (bin)",
+        yaxis_title="Accuracy (bin)",
+        yaxis_range=[0, 1.05],
+        template=plotly_template(theme_mode),
+        height=320,
+        margin={"t": 40, "b": 40},
+    )
+    return fig
 
 
 def risk_coverage_chart(df: pd.DataFrame, theme_mode: str) -> go.Figure:
