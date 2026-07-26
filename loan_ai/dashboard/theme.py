@@ -86,15 +86,14 @@ def _css(theme_mode: str) -> str:
     background-color: var(--lds-bg);
     color: var(--lds-text);
 }}
-/* Streamlit's own text elements (markdown, captions, labels, metrics) don't
-   inherit our custom theme automatically -- they keep Streamlit's default
-   (light-theme) text color, which goes invisible against a dark .stApp
-   background. Force them to follow our toggle explicitly. */
-.stApp p,
-.stApp span,
-.stApp li,
-.stApp label,
-.stMarkdown,
+/* Streamlit's own free-floating text (markdown, captions, widget labels,
+   metrics) doesn't inherit our custom theme automatically -- it keeps
+   Streamlit's default (light-theme) text color, which goes invisible
+   against a dark .stApp background. Force it to follow our toggle
+   explicitly -- but ONLY these specific containers, never a generic
+   p/span/label tag selector: those also match text *inside* native widgets
+   (buttons, etc.) that keep their own fixed-light background regardless of
+   this toggle, which previously made button labels unreadable too. */
 [data-testid="stMarkdownContainer"],
 [data-testid="stCaptionContainer"],
 [data-testid="stWidgetLabel"],
@@ -122,6 +121,16 @@ def _css(theme_mode: str) -> str:
 [data-testid="stSidebar"] span,
 [data-testid="stSidebar"] li,
 [data-testid="stSidebar"] label {{
+    color: #0F172A !important;
+}}
+/* st.info/success/warning/error alert boxes: same category of risk -- their
+   tinted background comes from Streamlit's fixed native theme, not this
+   toggle, so it stays light regardless of dark mode. Pin their text dark
+   too, pre-emptively (same bug class already found in the sidebar and
+   buttons). */
+[data-testid="stAlertContainer"],
+[data-testid="stAlertContainer"] p,
+[data-testid="stAlertContainer"] span {{
     color: #0F172A !important;
 }}
 h1, h2, h3, h4 {{
